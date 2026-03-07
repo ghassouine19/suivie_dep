@@ -13,6 +13,62 @@ Budget Maroc est une application web moderne de gestion financière personnelle,
 - 🎯 **Budgets** — Limites mensuelles globales ou par catégorie avec indicateurs de progression
 - 📄 **Exports** — CSV (Excel-compatible) + PDF "Résumé du mois" pour dossiers officiels
 - 📱 **Import SMS** — Analysez vos SMS bancaires par copier-coller pour créer des transactions
+- 📲 **Application mobile (PWA)** — Installez l'app sur Android/iPhone sans passer par un App Store
+
+---
+
+## 📲 Application mobile
+
+Budget Maroc est une **Progressive Web App (PWA)** — elle s'installe comme une vraie application sur votre téléphone, sans passer par Google Play ou l'App Store.
+
+### Android (Chrome)
+
+1. Ouvrez le site dans **Chrome**
+2. Appuyez sur le bouton **"📲 Installer l'app"** dans le menu du haut  
+   *(ou allez dans Menu ⋮ → "Ajouter à l'écran d'accueil")*
+3. Confirmez → l'icône Budget Maroc apparaît sur votre écran d'accueil
+
+### iPhone / iPad (Safari)
+
+1. Ouvrez le site dans **Safari**
+2. Appuyez sur l'icône **Partager** ⬆️ en bas de l'écran
+3. Sélectionnez **"Sur l'écran d'accueil"** et confirmez
+
+L'application fonctionne ensuite en mode plein écran, comme une app native.
+
+---
+
+## 💰 Monétisation et partage
+
+### Partager l'application
+
+Partagez le lien de votre instance déployée sur :
+- **WhatsApp / Telegram** : envoyez l'URL à vos contacts
+- **LinkedIn / Facebook** : le lien génère automatiquement un aperçu (Open Graph)
+- **QR Code** : générez un QR code depuis n'importe quel service en ligne
+
+### Modèle de revenus suggéré
+
+| Approche | Description | Outils |
+|---|---|---|
+| **SaaS hébergé** | Proposez une version hébergée avec abonnement mensuel (ex: 39 MAD/mois) | Stripe, Paymee, CMI |
+| **Dons / Support** | Acceptez des dons de la communauté | Ko-fi, Buy Me a Coffee |
+| **Freelance** | Personnalisez l'app pour des clients (entreprises, associations) | — |
+| **Open source sponsoring** | Recevez des sponsors via GitHub Sponsors | GitHub Sponsors |
+
+### Intégrer un paiement (Stripe)
+
+```bash
+npm install stripe @stripe/stripe-js
+```
+
+Ajoutez dans `.env.local` :
+```env
+STRIPE_SECRET_KEY=sk_live_...
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_...
+```
+
+Consultez la [documentation Stripe](https://stripe.com/docs/billing/quickstart) pour créer des abonnements.
 
 ## Stack technique
 
