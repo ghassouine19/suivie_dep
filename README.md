@@ -19,22 +19,137 @@ Budget Maroc est une application web moderne de gestion financière personnelle,
 
 ## 📲 Application mobile
 
-Budget Maroc est une **Progressive Web App (PWA)** — elle s'installe comme une vraie application sur votre téléphone, sans passer par Google Play ou l'App Store.
+Budget Maroc est une **Progressive Web App (PWA)** — elle s'installe comme une vraie application sur votre téléphone.
 
-### Android (Chrome)
+### Installation directe (sans App Store)
+
+#### Android (Chrome)
 
 1. Ouvrez le site dans **Chrome**
 2. Appuyez sur le bouton **"📲 Installer l'app"** dans le menu du haut  
    *(ou allez dans Menu ⋮ → "Ajouter à l'écran d'accueil")*
 3. Confirmez → l'icône Budget Maroc apparaît sur votre écran d'accueil
 
-### iPhone / iPad (Safari)
+#### iPhone / iPad (Safari)
 
 1. Ouvrez le site dans **Safari**
 2. Appuyez sur l'icône **Partager** ⬆️ en bas de l'écran
 3. Sélectionnez **"Sur l'écran d'accueil"** et confirmez
 
 L'application fonctionne ensuite en mode plein écran, comme une app native.
+
+---
+
+## 🤖 Publier sur le Google Play Store (TWA)
+
+Budget Maroc peut être publié sur le **Google Play Store** gratuitement grâce à la technologie **Trusted Web Activity (TWA)** — une technologie officielle de Google qui convertit une PWA en vraie application Android.
+
+### Prérequis
+
+- [ ] Application déployée en **HTTPS** (Vercel, Render, Railway, etc.)
+- [ ] Compte **Google Play Developer** ($25 frais uniques) — [console.play.google.com](https://play.google.com/console)
+- [ ] **Node.js 18+** et **Java JDK 11+** installés
+- [ ] **Android Studio** (optionnel, pour tester sur émulateur)
+
+### Étape 1 — Configurer `twa-manifest.json`
+
+Ouvrez `twa-manifest.json` à la racine du projet et remplacez toutes les occurrences de `VOTRE_DOMAINE.com` par votre vrai domaine (ex: `budgetmaroc.ma`) :
+
+```json
+{
+  "packageId": "ma.budgetmaroc.app",
+  "host": "budgetmaroc.ma",
+  "iconUrl": "https://budgetmaroc.ma/icons/icon-512.png",
+  ...
+}
+```
+
+### Étape 2 — Installer Bubblewrap CLI
+
+```bash
+npm install -g @bubblewrap/cli
+```
+
+### Étape 3 — Initialiser le projet Android
+
+```bash
+bubblewrap init --manifest https://budgetmaroc.ma/manifest.json
+```
+
+> Bubblewrap lit votre `manifest.json` et génère automatiquement un projet Android dans le dossier `android/`.
+
+### Étape 4 — Créer une clé de signature
+
+```bash
+keytool -genkey -v \
+  -keystore android.keystore \
+  -alias budgetmaroc \
+  -keyalg RSA -keysize 2048 \
+  -validity 10000
+```
+
+> ⚠️ **Conservez ce fichier `android.keystore` en sécurité.** Il est dans `.gitignore` pour ne jamais être publié sur GitHub. Sans cette clé, vous ne pouvez pas mettre à jour l'app sur le Play Store.
+
+### Étape 5 — Construire l'APK / AAB
+
+```bash
+bubblewrap build
+```
+
+Le fichier `app-release-signed.aab` (Android App Bundle) sera généré dans `android/app/build/outputs/bundle/release/`.
+
+### Étape 6 — Récupérer le SHA-256 fingerprint
+
+```bash
+keytool -list -v \
+  -keystore android.keystore \
+  -alias budgetmaroc
+```
+
+Copiez la valeur **SHA256** affichée (format `AA:BB:CC:...`).
+
+### Étape 7 — Mettre à jour `assetlinks.json`
+
+Ouvrez `public/.well-known/assetlinks.json` et remplacez le placeholder par votre fingerprint SHA-256 :
+
+```json
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ma.budgetmaroc.app",
+      "sha256_cert_fingerprints": [
+        "AA:BB:CC:DD:EE:FF:..."
+      ]
+    }
+  }
+]
+```
+
+Redéployez votre application. Vérifiez que le fichier est accessible :  
+`https://budgetmaroc.ma/.well-known/assetlinks.json`
+
+### Étape 8 — Vérifier avec Bubblewrap
+
+```bash
+bubblewrap validate
+```
+
+### Étape 9 — Soumettre sur Google Play
+
+1. Allez sur [play.google.com/console](https://play.google.com/console)
+2. Créez une nouvelle application
+3. Remplissez : titre, description, captures d'écran, icône
+4. Dans **Versions > Production** → téléversez le fichier `.aab`
+5. Complétez les questionnaires (politique de confidentialité, public cible…)
+6. Soumettez pour révision → délai habituel : **2 à 7 jours**
+
+### Ressources utiles
+
+- [Documentation officielle TWA (Google)](https://developer.chrome.com/docs/android/trusted-web-activity)
+- [Bubblewrap CLI](https://github.com/GoogleChromeLabs/bubblewrap)
+- [PWA Builder](https://www.pwabuilder.com/) — alternative graphique à Bubblewrap
 
 ---
 

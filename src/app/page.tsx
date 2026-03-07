@@ -73,10 +73,22 @@ export default function LandingPage() {
           <h2 className="text-3xl font-bold text-gray-900 mb-4">
             Installez Budget Maroc sur votre téléphone
           </h2>
-          <p className="text-gray-600 mb-12 max-w-xl mx-auto">
-            Budget Maroc fonctionne comme une vraie application mobile — sans passer par un App Store.
-            Installez-la en quelques secondes sur Android ou iPhone.
+          <p className="text-gray-600 mb-8 max-w-xl mx-auto">
+            Budget Maroc fonctionne comme une vraie application mobile — disponible directement
+            depuis votre navigateur ou bientôt sur le Play Store.
           </p>
+
+          {/* Play Store badge */}
+          <div className="inline-flex items-center gap-3 bg-black text-white px-5 py-3 rounded-xl mb-10 opacity-60 cursor-not-allowed select-none" title="Bientôt disponible">
+            <svg viewBox="0 0 24 24" className="w-6 h-6 fill-white" aria-hidden="true">
+              <path d="M3.18 23.76a2 2 0 0 0 2.08-.22l11.65-6.73-2.52-2.52-11.21 9.47zm-1.18-20.7v17.88c0 .51.15.97.42 1.34L13.41 12 2.42 1.72A2 2 0 0 0 2 3.06zM20.5 10.4l-2.8-1.62-2.83 2.83 2.83 2.83 2.82-1.63a2 2 0 0 0 0-3.41zM5.26.46a2 2 0 0 0-2.08-.22L14.4 9.71l2.52-2.52L5.26.46z"/>
+            </svg>
+            <div className="text-left">
+              <div className="text-xs leading-none mb-0.5">Bientôt disponible sur</div>
+              <div className="text-base font-semibold leading-none">Google Play</div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
             {/* Android */}
             <div className="bg-gradient-to-br from-emerald-50 to-green-100 rounded-2xl p-6 border border-emerald-200">
