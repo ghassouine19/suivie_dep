@@ -17,7 +17,11 @@ interface FormData {
   category_id: string
   date: string
   note: string
+  payee: string
 }
+
+type SortKey = 'date' | 'amount'
+type SortDir = 'asc' | 'desc'
 
 const emptyForm: FormData = {
   amount: '',
@@ -25,6 +29,7 @@ const emptyForm: FormData = {
   category_id: '',
   date: new Date().toISOString().slice(0, 10),
   note: '',
+  payee: '',
 }
 
 export default function TransactionsClient({ transactions, categories, userId }: Props) {
@@ -34,8 +39,12 @@ export default function TransactionsClient({ transactions, categories, userId }:
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [filter, setFilter] = useState('')
+  const [sortKey, setSortKey] = useState<SortKey>('date')
+  const [sortDir, setSortDir] = useState<SortDir>('desc')
   const router = useRouter()
   const supabase = createClient()
+
+  const openAdd = () => { setShowForm(true); setEditId(null); setForm(emptyForm) }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -57,6 +66,7 @@ export default function TransactionsClient({ transactions, categories, userId }:
       category_id: form.category_id || null,
       date: form.date,
       note: form.note || null,
+      payee: form.payee || null,
       user_id: userId,
     }
 
@@ -82,6 +92,7 @@ export default function TransactionsClient({ transactions, categories, userId }:
       category_id: t.category_id || '',
       date: t.date,
       note: t.note || '',
+      payee: t.payee || '',
     })
     setEditId(t.id)
     setShowForm(true)
@@ -93,30 +104,61 @@ export default function TransactionsClient({ transactions, categories, userId }:
     router.refresh()
   }
 
+  const handleSort = (key: SortKey) => {
+    if (sortKey === key) {
+      setSortDir(d => (d === 'asc' ? 'desc' : 'asc'))
+    } else {
+      setSortKey(key)
+      setSortDir('desc')
+    }
+  }
+
   const filtered = filter
     ? transactions.filter(t =>
         (t.categories?.name || '').toLowerCase().includes(filter.toLowerCase()) ||
-        (t.note || '').toLowerCase().includes(filter.toLowerCase())
+        (t.note || '').toLowerCase().includes(filter.toLowerCase()) ||
+        (t.payee || '').toLowerCase().includes(filter.toLowerCase())
       )
     : transactions
 
+  const sorted = [...filtered].sort((a, b) => {
+    const cmp = sortKey === 'date'
+      ? a.date.localeCompare(b.date)
+      : Number(a.amount) - Number(b.amount)
+    return sortDir === 'asc' ? cmp : -cmp
+  })
+
+  const totalExpenses = sorted
+    .filter(t => t.type === 'expense')
+    .reduce((s, t) => s + Number(t.amount), 0)
+  const totalIncome = sorted
+    .filter(t => t.type === 'income')
+    .reduce((s, t) => s + Number(t.amount), 0)
+
+  const SortIcon = ({ col }: { col: SortKey }) =>
+    sortKey !== col
+      ? <span className="ml-1 text-gray-300">↕</span>
+      : <span className="ml-1 text-emerald-600">{sortDir === 'asc' ? '↑' : '↓'}</span>
+
   return (
     <div className="space-y-4">
+      {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">Transactions</h1>
         <button
-          onClick={() => { setShowForm(true); setEditId(null); setForm(emptyForm) }}
+          onClick={openAdd}
           className="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 font-medium"
         >
           + Ajouter
         </button>
       </div>
 
+      {/* Search */}
       <input
         type="text"
         value={filter}
         onChange={e => setFilter(e.target.value)}
-        placeholder="Rechercher par catégorie ou note..."
+        placeholder="Rechercher par catégorie, payé à ou note…"
         className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
       />
 
@@ -165,15 +207,27 @@ export default function TransactionsClient({ transactions, categories, userId }:
                   ))}
                 </select>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
-                <input
-                  type="date"
-                  value={form.date}
-                  onChange={e => setForm(f => ({ ...f, date: e.target.value }))}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  required
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                  <input
+                    type="date"
+                    value={form.date}
+                    onChange={e => setForm(f => ({ ...f, date: e.target.value }))}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Payé à</label>
+                  <input
+                    type="text"
+                    value={form.payee}
+                    onChange={e => setForm(f => ({ ...f, payee: e.target.value }))}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    placeholder="Ex : Marjane, Total…"
+                  />
+                </div>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Note</label>
@@ -192,7 +246,7 @@ export default function TransactionsClient({ transactions, categories, userId }:
                   disabled={loading}
                   className="flex-1 bg-emerald-600 text-white py-2 rounded-lg font-medium hover:bg-emerald-700 disabled:opacity-50"
                 >
-                  {loading ? 'Enregistrement...' : 'Enregistrer'}
+                  {loading ? 'Enregistrement…' : 'Enregistrer'}
                 </button>
                 <button
                   type="button"
@@ -207,33 +261,111 @@ export default function TransactionsClient({ transactions, categories, userId }:
         </div>
       )}
 
-      {/* Transactions List */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100">
-        {filtered.length === 0 ? (
-          <div className="py-16 text-center text-gray-400">
-            <p className="text-4xl mb-2">💸</p>
-            <p>Aucune transaction trouvée</p>
-          </div>
-        ) : (
-          <div className="divide-y divide-gray-50">
-            {filtered.map(t => (
-              <div key={t.id} className="flex items-center justify-between px-4 py-3 hover:bg-gray-50">
-                <div className="flex items-center gap-3">
-                  <span className="text-xl">{t.categories?.icon || '📦'}</span>
-                  <div>
-                    <p className="font-medium text-gray-800 text-sm">{t.categories?.name || 'Sans catégorie'}</p>
-                    <p className="text-xs text-gray-400">{t.date}{t.note ? ` · ${t.note}` : ''}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className={`font-bold ${t.type === 'expense' ? 'text-red-600' : 'text-emerald-600'}`}>
-                    {t.type === 'expense' ? '-' : '+'}{Number(t.amount).toFixed(2)} MAD
-                  </span>
-                  <button onClick={() => handleEdit(t)} className="text-blue-500 hover:text-blue-700 text-sm">✏️</button>
-                  <button onClick={() => handleDelete(t.id)} className="text-red-400 hover:text-red-600 text-sm">🗑️</button>
-                </div>
-              </div>
-            ))}
+      {/* Table */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-gray-50 border-b border-gray-200 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                <th
+                  className="px-4 py-3 whitespace-nowrap cursor-pointer select-none hover:text-gray-700"
+                  onClick={() => handleSort('date')}
+                >
+                  Date <SortIcon col="date" />
+                </th>
+                <th className="px-4 py-3 whitespace-nowrap">Catégorie</th>
+                <th className="px-4 py-3 whitespace-nowrap">Type</th>
+                <th className="px-4 py-3 whitespace-nowrap">Payé à</th>
+                <th className="px-4 py-3">Note</th>
+                <th
+                  className="px-4 py-3 text-right whitespace-nowrap cursor-pointer select-none hover:text-gray-700"
+                  onClick={() => handleSort('amount')}
+                >
+                  Montant (MAD) <SortIcon col="amount" />
+                </th>
+                <th className="px-4 py-3 text-center whitespace-nowrap">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sorted.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-16 text-center">
+                    <p className="text-4xl mb-2">💸</p>
+                    <p className="text-base font-medium text-gray-500 mb-1">Aucune transaction trouvée</p>
+                    <p className="text-sm text-gray-400 mb-4">
+                      {filter
+                        ? 'Essayez un autre terme de recherche.'
+                        : 'Commencez par ajouter votre première transaction.'}
+                    </p>
+                    {!filter && (
+                      <button
+                        onClick={openAdd}
+                        className="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 font-medium text-sm"
+                      >
+                        + Ajouter une transaction
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ) : (
+                sorted.map(t => (
+                  <tr key={t.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
+                    <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{t.date}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <span className="flex items-center gap-1">
+                        <span>{t.categories?.icon || '📦'}</span>
+                        <span className="text-gray-700">{t.categories?.name || 'Sans catégorie'}</span>
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
+                        t.type === 'expense'
+                          ? 'bg-red-100 text-red-700'
+                          : 'bg-emerald-100 text-emerald-700'
+                      }`}>
+                        {t.type === 'expense' ? '▼ Dépense' : '▲ Revenu'}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-gray-600 max-w-[120px] truncate">{t.payee || '—'}</td>
+                    <td className="px-4 py-3 text-gray-500 max-w-[180px] truncate">{t.note || '—'}</td>
+                    <td className={`px-4 py-3 text-right font-semibold whitespace-nowrap ${
+                      t.type === 'expense' ? 'text-red-600' : 'text-emerald-600'
+                    }`}>
+                      {t.type === 'expense' ? '-' : '+'}{Number(t.amount).toFixed(2)}
+                    </td>
+                    <td className="px-4 py-3 text-center whitespace-nowrap">
+                      <button
+                        onClick={() => handleEdit(t)}
+                        title="Modifier"
+                        className="text-blue-500 hover:text-blue-700 mx-1"
+                      >
+                        ✏️
+                      </button>
+                      <button
+                        onClick={() => handleDelete(t.id)}
+                        title="Supprimer"
+                        className="text-red-400 hover:text-red-600 mx-1"
+                      >
+                        🗑️
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {sorted.length > 0 && (
+          <div className="px-4 py-2 border-t border-gray-100 text-xs text-gray-400 flex flex-wrap justify-between gap-2">
+            <span>{sorted.length} transaction{sorted.length !== 1 ? 's' : ''}</span>
+            <span>
+              Dépenses :{' '}
+              <span className="font-semibold text-red-600">{totalExpenses.toFixed(2)} MAD</span>
+              {' · '}
+              Revenus :{' '}
+              <span className="font-semibold text-emerald-600">{totalIncome.toFixed(2)} MAD</span>
+            </span>
           </div>
         )}
       </div>
