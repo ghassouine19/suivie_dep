@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import type { Category } from '@/types'
@@ -87,6 +87,14 @@ export default function CategoriesClient({ categories, userId }: Props) {
     }
     setLoadingDefaults(false)
   }
+
+  // Auto-seed default categories when none exist (guard prevents re-entry)
+  useEffect(() => {
+    if (categories.length === 0 && !loadingDefaults) {
+      handleCreateDefaults()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <div className="space-y-4">
@@ -201,15 +209,24 @@ export default function CategoriesClient({ categories, userId }: Props) {
       {categories.length === 0 && (
         <div className="text-center py-16 text-gray-400">
           <p className="text-4xl mb-2">🏷️</p>
-          <p className="text-base font-medium text-gray-500 mb-1">Aucune catégorie</p>
-          <p className="text-sm text-gray-400 mb-4">Créez vos propres catégories ou démarrez avec les catégories par défaut.</p>
-          <button
-            onClick={handleCreateDefaults}
-            disabled={loadingDefaults}
-            className="bg-emerald-600 text-white px-5 py-2 rounded-lg hover:bg-emerald-700 font-medium text-sm disabled:opacity-50"
-          >
-            {loadingDefaults ? 'Création…' : '✨ Créer des catégories par défaut'}
-          </button>
+          {loadingDefaults ? (
+            <>
+              <p className="text-base font-medium text-gray-500 mb-1">Création des catégories par défaut…</p>
+              <p className="text-sm text-gray-400">Veuillez patienter</p>
+            </>
+          ) : (
+            <>
+              <p className="text-base font-medium text-gray-500 mb-1">Aucune catégorie</p>
+              <p className="text-sm text-gray-400 mb-4">Créez vos propres catégories ou démarrez avec les catégories par défaut.</p>
+              <button
+                onClick={handleCreateDefaults}
+                disabled={loadingDefaults}
+                className="bg-emerald-600 text-white px-5 py-2 rounded-lg hover:bg-emerald-700 font-medium text-sm disabled:opacity-50"
+              >
+                ✨ Créer des catégories par défaut
+              </button>
+            </>
+          )}
         </div>
       )}
     </div>
