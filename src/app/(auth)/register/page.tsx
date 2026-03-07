@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { DEFAULT_CATEGORIES } from '@/types'
+import { SupabaseConfigWarning } from '@/components/SupabaseConfigWarning'
 
 export default function RegisterPage() {
   const [email, setEmail] = useState('')
@@ -13,7 +14,6 @@ export default function RegisterPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const router = useRouter()
-  const supabase = createClient()
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -29,6 +29,7 @@ export default function RegisterPage() {
     }
 
     setLoading(true)
+    const supabase = createClient()
     const { data, error } = await supabase.auth.signUp({ email, password })
 
     if (error) {
@@ -67,6 +68,7 @@ export default function RegisterPage() {
         </div>
 
         <form onSubmit={handleRegister} className="space-y-4">
+          <SupabaseConfigWarning />
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
             <input

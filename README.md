@@ -47,17 +47,25 @@ npm install
 cp .env.example .env.local
 ```
 
-Remplissez `.env.local` avec vos clés Supabase :
+Ouvrez `.env.local` et renseignez vos clés Supabase :
+
 ```env
-NEXT_PUBLIC_SUPABASE_URL=https://xxxxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_URL=https://<votre-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGci...
 ```
 
+> **Où trouver ces valeurs ?**
+> 1. Connectez-vous sur [supabase.com](https://supabase.com) et ouvrez votre projet.
+> 2. Dans le menu gauche, allez dans **Project Settings** → **API**.
+> 3. Copiez la **Project URL** → c'est votre `NEXT_PUBLIC_SUPABASE_URL`.
+> 4. Copiez la clé **anon public** (sous *Project API keys*) → c'est votre `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+
 ### 4. Configurer Supabase
 
-1. Créez un projet sur [supabase.com](https://supabase.com)
-2. Dans l'éditeur SQL de Supabase, exécutez le fichier `supabase/migrations/001_initial.sql`
-3. Activez l'authentification par email dans **Authentication > Providers**
+1. **Créez un projet** sur [supabase.com](https://supabase.com) (gratuit, pas de carte bancaire requise).
+2. Dans l'éditeur SQL de Supabase (**SQL Editor** → **New query**), copiez-collez et exécutez le contenu du fichier `supabase/migrations/001_initial.sql`.  
+   Cela crée les tables `categories`, `transactions` et `budgets` avec les politiques RLS.
+3. Activez l'authentification par email : **Authentication** → **Providers** → **Email** → activez *Enable Email provider*.
 
 ### 5. Lancer le serveur de développement
 
@@ -113,10 +121,14 @@ Toutes les tables sont protégées par des politiques **Row Level Security (RLS)
 
 ## Variables d'environnement
 
-| Variable | Description |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | URL de votre projet Supabase |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clé anonyme publique Supabase |
+| Variable | Où la trouver | Description |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Project Settings → API → **Project URL** | URL de votre projet Supabase (ex : `https://xxxx.supabase.co`) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Project Settings → API → **anon public** | Clé anonyme publique Supabase |
+
+> Ces deux variables doivent être définies dans `.env.local` (voir section *Installation locale*).  
+> Sans elles, l'application affiche un avertissement sur les pages de connexion/inscription.
+
 
 ## Licence
 
