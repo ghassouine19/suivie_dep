@@ -30,6 +30,15 @@ export interface Budget {
   categories?: Category
 }
 
+export interface IncomeConfig {
+  id: string
+  user_id: string
+  month: string
+  salary: number
+  other_income: number
+  created_at: string
+}
+
 export const DEFAULT_CATEGORIES = [
   { name: 'Nourriture', color: '#f59e0b', icon: '🍔' },
   { name: 'Transport', color: '#3b82f6', icon: '🚗' },
