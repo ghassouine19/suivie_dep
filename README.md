@@ -16,22 +16,25 @@ Budget Maroc est une application web moderne de gestion financière personnelle,
 
 ## Stack technique
 
-- **Next.js 14** (App Router)
-- **Tailwind CSS**
-- **Supabase** (base de données PostgreSQL + authentification)
+- **Next.js 15** (App Router, rendu serveur)
+- **TypeScript** + **Tailwind CSS**
+- **Supabase** (PostgreSQL + authentification)
 - **Recharts** (graphiques interactifs)
 - **jsPDF + jspdf-autotable** (génération PDF)
+
+---
 
 ## Installation locale
 
 ### Prérequis
-- Node.js 18+
-- Un projet Supabase (https://supabase.com)
+
+- **Node.js 18+** ([télécharger](https://nodejs.org))
+- **Un projet Supabase** ([créer gratuitement](https://supabase.com))
 
 ### 1. Cloner le projet
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/ghassouine19/suivie_dep.git
 cd suivie_dep
 ```
 
@@ -48,6 +51,7 @@ cp .env.example .env.local
 ```
 
 Remplissez `.env.local` avec vos clés Supabase :
+
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://xxxxxx.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGci...
@@ -56,7 +60,12 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGci...
 ### 4. Configurer Supabase
 
 1. Créez un projet sur [supabase.com](https://supabase.com)
-2. Dans l'éditeur SQL de Supabase, exécutez le fichier `supabase/migrations/001_initial.sql`
+2. Dans l'éditeur SQL de Supabase, exécutez les migrations dans l'ordre :
+   ```
+   supabase/migrations/001_initial.sql
+   supabase/migrations/002_add_payee.sql
+   supabase/migrations/003_add_income_config.sql
+   ```
 3. Activez l'authentification par email dans **Authentication > Providers**
 
 ### 5. Lancer le serveur de développement
@@ -67,14 +76,108 @@ npm run dev
 
 Accédez à [http://localhost:3000](http://localhost:3000)
 
-## Déploiement sur Vercel
+---
+
+## Comment publier / déployer
+
+> ⚠️ Cette application utilise le rendu serveur Next.js (SSR) et ne peut **pas** être déployée sur GitHub Pages. Utilisez l'une des options ci-dessous.
+
+### Variables d'environnement requises
+
+| Variable | Description | Obligatoire |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | URL de votre projet Supabase | ✅ |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clé anonyme publique Supabase | ✅ |
+
+> **CI (GitHub Actions)** : Pour que le workflow de build fonctionne, ajoutez ces mêmes variables comme **secrets du dépôt** dans **Settings > Secrets and variables > Actions**.
+
+---
+
+### Option 1 — Vercel (recommandé)
+
+Vercel est la plateforme officielle pour les apps Next.js. Déploiement en quelques clics, CDN mondial, HTTPS automatique.
 
 1. Poussez le code sur GitHub
-2. Importez le projet sur [vercel.com](https://vercel.com)
-3. Ajoutez les variables d'environnement :
+2. Connectez-vous sur [vercel.com](https://vercel.com) et cliquez sur **Add New Project**
+3. Importez votre dépôt `suivie_dep`
+4. Dans **Environment Variables**, ajoutez :
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-4. Déployez !
+5. Cliquez sur **Deploy**
+
+Chaque `git push` sur `main` redéploie automatiquement l'application.
+
+---
+
+### Option 2 — Render
+
+1. Créez un compte sur [render.com](https://render.com)
+2. Cliquez sur **New > Web Service** et connectez votre dépôt GitHub
+3. Configurez le service :
+   | Champ | Valeur |
+   |---|---|
+   | **Environment** | Node |
+   | **Build Command** | `npm ci && npm run build` |
+   | **Start Command** | `npm start` |
+   | **Node Version** | 20 |
+4. Dans **Environment Variables**, ajoutez `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+5. Cliquez sur **Create Web Service**
+
+---
+
+### Option 3 — Railway
+
+1. Créez un compte sur [railway.app](https://railway.app)
+2. Cliquez sur **New Project > Deploy from GitHub Repo**
+3. Sélectionnez votre dépôt `suivie_dep`
+4. Dans les paramètres du service, ajoutez les variables d'environnement :
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+5. Railway détecte automatiquement Next.js et exécute `npm run build` puis `npm start`
+
+---
+
+### Option 4 — Docker
+
+Un `Dockerfile` multi-stage est fourni dans le projet pour déployer sur n'importe quelle plateforme supportant les conteneurs (Fly.io, VPS, etc.).
+
+#### Construire et lancer localement
+
+```bash
+docker build \
+  --build-arg NEXT_PUBLIC_SUPABASE_URL=https://xxxxxx.supabase.co \
+  --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGci... \
+  -t budget-maroc .
+
+docker run -p 3000:3000 budget-maroc
+```
+
+Accédez à [http://localhost:3000](http://localhost:3000)
+
+#### Déployer sur Fly.io
+
+```bash
+# Installer Fly CLI : https://fly.io/docs/hands-on/install-flyctl/
+fly auth login
+fly launch --name budget-maroc --no-deploy
+
+# Configurer les secrets
+fly secrets set NEXT_PUBLIC_SUPABASE_URL=https://xxxxxx.supabase.co
+fly secrets set NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGci...
+
+fly deploy
+```
+
+---
+
+## Build de production (manuel)
+
+```bash
+npm run build   # Génère le bundle optimisé dans .next/
+npm start       # Démarre le serveur de production sur le port 3000
+```
+
+---
 
 ## Structure du projet
 
@@ -100,23 +203,19 @@ src/
 └── middleware.ts          # Protection des routes
 supabase/
 └── migrations/
-    └── 001_initial.sql   # Schéma DB + politiques RLS
+    ├── 001_initial.sql   # Schéma DB + politiques RLS
+    ├── 002_add_payee.sql
+    └── 003_add_income_config.sql
 ```
 
 ## Schéma de base de données
 
 - **categories** — Catégories par utilisateur (nom, icône, couleur)
-- **transactions** — Transactions (montant, type, catégorie, date, note)
+- **transactions** — Transactions (montant, type, catégorie, date, note, bénéficiaire)
 - **budgets** — Limites mensuelles (global ou par catégorie)
+- **income_config** — Configuration des revenus mensuels
 
 Toutes les tables sont protégées par des politiques **Row Level Security (RLS)** pour garantir que chaque utilisateur n'accède qu'à ses propres données.
-
-## Variables d'environnement
-
-| Variable | Description |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | URL de votre projet Supabase |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clé anonyme publique Supabase |
 
 ## Licence
 
