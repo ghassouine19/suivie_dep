@@ -15,6 +15,7 @@ export interface Transaction {
   category_id: string | null
   date: string
   note: string | null
+  payee: string | null
   created_at: string
   categories?: Category
 }
