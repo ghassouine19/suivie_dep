@@ -40,7 +40,7 @@ export default function RegisterPage() {
     // Create default categories for the new user (best-effort; non-fatal if it fails)
     if (data.user) {
       const categoriesToInsert = DEFAULT_CATEGORIES.map(cat => ({
-        user_id: data.user!.id,
+        user_id: data.user.id,
         name: cat.name,
         color: cat.color,
         icon: cat.icon,
