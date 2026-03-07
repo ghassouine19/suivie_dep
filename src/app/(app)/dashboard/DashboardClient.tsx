@@ -88,7 +88,7 @@ export default function DashboardClient({ monthlyTransactions, weeklyTransaction
       </div>
 
       {/* Budget Progress */}
-      {overallBudget && (
+      {overallBudget && budgetPct !== null && (
         <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
           <div className="flex justify-between items-center mb-2">
             <p className="font-semibold text-gray-700">Budget mensuel global</p>
@@ -96,11 +96,11 @@ export default function DashboardClient({ monthlyTransactions, weeklyTransaction
           </div>
           <div className="w-full bg-gray-200 rounded-full h-3">
             <div
-              className={`h-3 rounded-full transition-all ${budgetPct! >= 90 ? 'bg-red-500' : budgetPct! >= 70 ? 'bg-orange-500' : 'bg-emerald-500'}`}
+              className={`h-3 rounded-full transition-all ${budgetPct >= 90 ? 'bg-red-500' : budgetPct >= 70 ? 'bg-orange-500' : 'bg-emerald-500'}`}
               style={{ width: `${budgetPct}%` }}
             />
           </div>
-          <p className="text-sm text-gray-500 mt-1">{budgetPct?.toFixed(0)}% utilisé</p>
+          <p className="text-sm text-gray-500 mt-1">{budgetPct.toFixed(0)}% utilisé</p>
         </div>
       )}
 

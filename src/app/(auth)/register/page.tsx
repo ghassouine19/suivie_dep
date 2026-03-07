@@ -37,7 +37,7 @@ export default function RegisterPage() {
       return
     }
 
-    // Create default categories for the new user
+    // Create default categories for the new user (best-effort; non-fatal if it fails)
     if (data.user) {
       const categoriesToInsert = DEFAULT_CATEGORIES.map(cat => ({
         user_id: data.user!.id,
@@ -45,7 +45,10 @@ export default function RegisterPage() {
         color: cat.color,
         icon: cat.icon,
       }))
-      await supabase.from('categories').insert(categoriesToInsert)
+      const { error: catError } = await supabase.from('categories').insert(categoriesToInsert)
+      if (catError) {
+        console.warn('Could not seed default categories:', catError.message)
+      }
     }
 
     router.push('/dashboard')
