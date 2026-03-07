@@ -1,8 +1,8 @@
 {
   "packageId": "ma.budgetmaroc.app",
-  "host": "VOTRE_DOMAINE.com",
+  "host": "suivie-dep.vercel.app",
   "name": "Budget Maroc",
-  "launcherName": "Budget Maroc",
+  "launcherName": "GHASSOUINE ABDERRAHMANE",
   "display": "standalone",
   "themeColor": "#059669",
   "navigationColor": "#059669",
@@ -11,30 +11,30 @@
   "navigationDividerColorDark": "#ffffff",
   "backgroundColor": "#f9fafb",
   "startUrl": "/dashboard",
-  "iconUrl": "https://VOTRE_DOMAINE.com/icons/icon-512.png",
-  "maskableIconUrl": "https://VOTRE_DOMAINE.com/icons/icon-512.png",
-  "monochromeIconUrl": "https://VOTRE_DOMAINE.com/icons/icon-192.png",
+  "iconUrl": "https://suivie-dep.vercel.app/icons/icon-512.png",
+  "maskableIconUrl": "https://suivie-dep.vercel.app/icons/icon-512.png",
+  "monochromeIconUrl": "https://suivie-dep.vercel.app/icons/icon-192.png",
   "appVersion": "1",
   "appVersionName": "1.0.0",
   "orientation": "portrait",
   "generatorApp": "bubblewrap-cli",
-  "webManifestUrl": "https://VOTRE_DOMAINE.com/manifest.json",
+  "webManifestUrl": "https://suivie-dep.vercel.app/manifest.json",
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "https://VOTRE_DOMAINE.com/",
+  "fullScopeUrl": "https://suivie-dep.vercel.app/",
   "minSdkVersion": 19,
   "shortcuts": [
     {
       "name": "Tableau de bord",
       "short_name": "Dashboard",
       "url": "/dashboard",
-      "icons": [{ "src": "https://VOTRE_DOMAINE.com/icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [{ "src": "https://suivie-dep.vercel.app/icons/icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Transactions",
       "short_name": "Transactions",
       "url": "/transactions",
-      "icons": [{ "src": "https://VOTRE_DOMAINE.com/icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [{ "src": "https://suivie-dep.vercel.app/icons/icon-192.png", "sizes": "192x192" }]
     }
   ],
   "signingKey": {
