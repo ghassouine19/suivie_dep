@@ -11,7 +11,7 @@ export default async function BudgetsPage() {
   const monthStart = format(startOfMonth(now), 'yyyy-MM-dd')
   const monthEnd = format(endOfMonth(now), 'yyyy-MM-dd')
 
-  const [{ data: categories }, { data: budgets }, { data: transactions }] = await Promise.all([
+  const [{ data: categories }, { data: budgets }, { data: transactions }, { data: incomeConfigRows }] = await Promise.all([
     supabase.from('categories').select('*').eq('user_id', user!.id).order('name'),
     supabase.from('budgets').select('*, categories(*)').eq('user_id', user!.id).eq('month', currentMonth),
     supabase
@@ -21,6 +21,12 @@ export default async function BudgetsPage() {
       .eq('type', 'expense')
       .gte('date', monthStart)
       .lte('date', monthEnd),
+    supabase
+      .from('income_config')
+      .select('*')
+      .eq('user_id', user!.id)
+      .eq('month', currentMonth)
+      .limit(1),
   ])
 
   return (
@@ -30,6 +36,7 @@ export default async function BudgetsPage() {
       transactions={transactions || []}
       userId={user!.id}
       currentMonth={currentMonth}
+      incomeConfig={incomeConfigRows?.[0] ?? null}
     />
   )
 }

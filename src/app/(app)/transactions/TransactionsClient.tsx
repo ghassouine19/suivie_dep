@@ -177,9 +177,9 @@ export default function TransactionsClient({ transactions, categories, userId }:
                     min="0.01"
                     value={form.amount}
                     onChange={e => setForm(f => ({ ...f, amount: e.target.value }))}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                     required
-                    placeholder="0.00"
+                    placeholder="Ex : 150.00"
                   />
                 </div>
                 <div>
@@ -187,10 +187,10 @@ export default function TransactionsClient({ transactions, categories, userId }:
                   <select
                     value={form.type}
                     onChange={e => setForm(f => ({ ...f, type: e.target.value as 'expense' | 'income' }))}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   >
-                    <option value="expense">Dépense</option>
-                    <option value="income">Revenu</option>
+                    <option value="expense">▼ Dépense</option>
+                    <option value="income">▲ Revenu</option>
                   </select>
                 </div>
               </div>
@@ -199,13 +199,16 @@ export default function TransactionsClient({ transactions, categories, userId }:
                 <select
                   value={form.category_id}
                   onChange={e => setForm(f => ({ ...f, category_id: e.target.value }))}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 >
-                  <option value="">Sans catégorie</option>
+                  <option value="">— Sans catégorie —</option>
                   {categories.map(c => (
                     <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
                   ))}
                 </select>
+                {categories.length === 0 && (
+                  <p className="text-xs text-amber-600 mt-1">💡 Créez des catégories pour mieux organiser vos transactions.</p>
+                )}
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -214,29 +217,29 @@ export default function TransactionsClient({ transactions, categories, userId }:
                     type="date"
                     value={form.date}
                     onChange={e => setForm(f => ({ ...f, date: e.target.value }))}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Payé à</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Bénéficiaire</label>
                   <input
                     type="text"
                     value={form.payee}
                     onChange={e => setForm(f => ({ ...f, payee: e.target.value }))}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                     placeholder="Ex : Marjane, Total…"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Note</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Note <span className="font-normal text-gray-400">(optionnel)</span></label>
                 <input
                   type="text"
                   value={form.note}
                   onChange={e => setForm(f => ({ ...f, note: e.target.value }))}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  placeholder="Description optionnelle"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  placeholder="Ex : Courses semaine 3, Remboursement…"
                 />
               </div>
               {error && <p className="text-red-500 text-sm">{error}</p>}
