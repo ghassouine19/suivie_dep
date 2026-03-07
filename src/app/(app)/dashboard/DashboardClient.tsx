@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts'
 import type { Transaction, Category, Budget } from '@/types'
 import { format } from 'date-fns'
@@ -14,7 +14,13 @@ interface Props {
   currentMonth: string
 }
 
+type SortField = 'date' | 'amount' | 'type' | 'category'
+type SortDir = 'asc' | 'desc'
+
 export default function DashboardClient({ monthlyTransactions, weeklyTransactions, budgets, currentMonth }: Props) {
+  const [sortField, setSortField] = useState<SortField>('date')
+  const [sortDir, setSortDir] = useState<SortDir>('desc')
+
   const monthlyExpenses = useMemo(() =>
     monthlyTransactions.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0),
     [monthlyTransactions]
@@ -58,6 +64,28 @@ export default function DashboardClient({ monthlyTransactions, weeklyTransaction
         Dépenses: amount,
       }))
   }, [monthlyTransactions])
+
+  // Sorted transactions for the detail table
+  const sortedTransactions = useMemo(() => {
+    return [...monthlyTransactions].sort((a, b) => {
+      let cmp = 0
+      if (sortField === 'date') cmp = a.date.localeCompare(b.date)
+      else if (sortField === 'amount') cmp = Number(a.amount) - Number(b.amount)
+      else if (sortField === 'type') cmp = a.type.localeCompare(b.type)
+      else if (sortField === 'category') cmp = (a.categories?.name || '').localeCompare(b.categories?.name || '')
+      return sortDir === 'asc' ? cmp : -cmp
+    })
+  }, [monthlyTransactions, sortField, sortDir])
+
+  const handleSort = (field: SortField) => {
+    if (sortField === field) setSortDir(d => d === 'asc' ? 'desc' : 'asc')
+    else { setSortField(field); setSortDir('desc') }
+  }
+
+  const SortIcon = ({ field }: { field: SortField }) => {
+    if (sortField !== field) return <span className="text-gray-300 ml-1">↕</span>
+    return <span className="text-emerald-600 ml-1">{sortDir === 'asc' ? '↑' : '↓'}</span>
+  }
 
   // Budget progress
   const overallBudget = budgets.find(b => !b.category_id)
@@ -174,6 +202,118 @@ export default function DashboardClient({ monthlyTransactions, weeklyTransaction
           </div>
         ) : (
           <p className="text-gray-400 text-center py-8">Aucune transaction ce mois</p>
+        )}
+      </div>
+
+      {/* Excel-like Detailed Table */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+          <h2 className="font-bold text-gray-800">📊 Détail des transactions — {monthLabel}</h2>
+          <span className="text-sm text-gray-500 bg-gray-50 px-3 py-1 rounded-full">{monthlyTransactions.length} transaction{monthlyTransactions.length !== 1 ? 's' : ''}</span>
+        </div>
+
+        {monthlyTransactions.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-gray-50 text-left border-b border-gray-200">
+                  <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide w-10">#</th>
+                  <th
+                    className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer hover:text-gray-700 select-none whitespace-nowrap"
+                    onClick={() => handleSort('date')}
+                  >
+                    Date <SortIcon field="date" />
+                  </th>
+                  <th
+                    className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer hover:text-gray-700 select-none whitespace-nowrap"
+                    onClick={() => handleSort('category')}
+                  >
+                    Catégorie <SortIcon field="category" />
+                  </th>
+                  <th
+                    className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer hover:text-gray-700 select-none whitespace-nowrap"
+                    onClick={() => handleSort('type')}
+                  >
+                    Type <SortIcon field="type" />
+                  </th>
+                  <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">Bénéficiaire</th>
+                  <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Note</th>
+                  <th
+                    className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer hover:text-gray-700 select-none text-right whitespace-nowrap"
+                    onClick={() => handleSort('amount')}
+                  >
+                    Montant <SortIcon field="amount" />
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-50">
+                {sortedTransactions.map((t, i) => (
+                  <tr
+                    key={t.id}
+                    className={`hover:bg-emerald-50/40 transition-colors ${i % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}`}
+                  >
+                    <td className="px-4 py-3 text-gray-400 font-mono text-xs">{i + 1}</td>
+                    <td className="px-4 py-3 text-gray-700 whitespace-nowrap">
+                      {format(new Date(t.date + 'T00:00:00'), 'dd MMM yyyy', { locale: fr })}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="w-7 h-7 rounded-full flex items-center justify-center text-base shrink-0"
+                          style={{ backgroundColor: (t.categories?.color || '#9ca3af') + '22' }}
+                        >
+                          {t.categories?.icon || '📦'}
+                        </span>
+                        <span
+                          className="font-medium text-xs px-2 py-0.5 rounded-full"
+                          style={{
+                            backgroundColor: (t.categories?.color || '#9ca3af') + '22',
+                            color: t.categories?.color || '#6b7280',
+                          }}
+                        >
+                          {t.categories?.name || 'Sans catégorie'}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full ${
+                          t.type === 'expense'
+                            ? 'bg-red-100 text-red-700'
+                            : 'bg-emerald-100 text-emerald-700'
+                        }`}
+                      >
+                        {t.type === 'expense' ? '↓ Dépense' : '↑ Revenu'}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-gray-600 max-w-[140px] truncate">{t.payee || <span className="text-gray-300">—</span>}</td>
+                    <td className="px-4 py-3 text-gray-500 max-w-[180px] truncate">{t.note || <span className="text-gray-300">—</span>}</td>
+                    <td className={`px-4 py-3 text-right font-bold tabular-nums whitespace-nowrap ${t.type === 'expense' ? 'text-red-600' : 'text-emerald-600'}`}>
+                      {t.type === 'expense' ? '−' : '+'}{Number(t.amount).toFixed(2)} MAD
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="bg-gray-50 border-t-2 border-gray-200 font-semibold">
+                  <td colSpan={6} className="px-4 py-3 text-gray-700 text-sm">
+                    Total — {monthlyTransactions.length} transaction{monthlyTransactions.length !== 1 ? 's' : ''}
+                  </td>
+                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                    <span className="text-red-600 tabular-nums">−{monthlyExpenses.toFixed(2)}</span>
+                    <span className="text-gray-400 mx-1">/</span>
+                    <span className="text-emerald-600 tabular-nums">+{monthlyIncome.toFixed(2)}</span>
+                    <span className="text-gray-500 text-xs ml-1">MAD</span>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        ) : (
+          <div className="text-center py-16 text-gray-400">
+            <p className="text-3xl mb-2">📋</p>
+            <p className="text-sm">Aucune transaction ce mois</p>
+          </div>
         )}
       </div>
     </div>
