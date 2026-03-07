@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts'
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, LineChart, Line } from 'recharts'
 import type { Transaction, Category, Budget } from '@/types'
 import { format } from 'date-fns'
 import { fr } from 'date-fns/locale'
@@ -9,6 +9,8 @@ import { fr } from 'date-fns/locale'
 interface Props {
   monthlyTransactions: Transaction[]
   weeklyTransactions: Transaction[]
+  yearlyTransactions: Transaction[]
+  allTransactions: Transaction[]
   categories: Category[]
   budgets: Budget[]
   currentMonth: string
@@ -16,17 +18,29 @@ interface Props {
 
 type SortField = 'date' | 'amount' | 'type' | 'category'
 type SortDir = 'asc' | 'desc'
+type PeriodTab = 'month' | 'year' | 'all'
 
-export default function DashboardClient({ monthlyTransactions, weeklyTransactions, budgets, currentMonth }: Props) {
+export default function DashboardClient({
+  monthlyTransactions,
+  weeklyTransactions,
+  yearlyTransactions,
+  allTransactions,
+  budgets,
+  currentMonth,
+}: Props) {
   const [sortField, setSortField] = useState<SortField>('date')
   const [sortDir, setSortDir] = useState<SortDir>('desc')
+  const [activeTab, setActiveTab] = useState<PeriodTab>('month')
+
+  // Select transactions based on active tab
+  const activeTransactions = useMemo(() => {
+    if (activeTab === 'month') return monthlyTransactions
+    if (activeTab === 'year') return yearlyTransactions
+    return allTransactions
+  }, [activeTab, monthlyTransactions, yearlyTransactions, allTransactions])
 
   const monthlyExpenses = useMemo(() =>
     monthlyTransactions.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0),
-    [monthlyTransactions]
-  )
-  const monthlyIncome = useMemo(() =>
-    monthlyTransactions.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0),
     [monthlyTransactions]
   )
   const weeklyExpenses = useMemo(() =>
@@ -34,10 +48,19 @@ export default function DashboardClient({ monthlyTransactions, weeklyTransaction
     [weeklyTransactions]
   )
 
-  // Top categories by spend
+  const activeExpenses = useMemo(() =>
+    activeTransactions.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0),
+    [activeTransactions]
+  )
+  const activeIncome = useMemo(() =>
+    activeTransactions.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0),
+    [activeTransactions]
+  )
+
+  // Top categories by spend for active period
   const categorySpend = useMemo(() => {
     const map = new Map<string, { name: string; color: string; amount: number }>()
-    monthlyTransactions
+    activeTransactions
       .filter(t => t.type === 'expense' && t.categories)
       .forEach(t => {
         const cat = t.categories!
@@ -46,28 +69,49 @@ export default function DashboardClient({ monthlyTransactions, weeklyTransaction
         map.set(cat.id, existing)
       })
     return Array.from(map.values()).sort((a, b) => b.amount - a.amount).slice(0, 6)
-  }, [monthlyTransactions])
+  }, [activeTransactions])
 
-  // Daily spending for bar chart
-  const dailyData = useMemo(() => {
-    const map = new Map<string, number>()
-    monthlyTransactions
-      .filter(t => t.type === 'expense')
-      .forEach(t => {
-        const day = t.date
-        map.set(day, (map.get(day) || 0) + Number(t.amount))
+  // Daily spending for bar chart (month view) or monthly for year/all views
+  const chartData = useMemo(() => {
+    if (activeTab === 'month') {
+      const map = new Map<string, number>()
+      activeTransactions
+        .filter(t => t.type === 'expense')
+        .forEach(t => {
+          map.set(t.date, (map.get(t.date) || 0) + Number(t.amount))
+        })
+      return Array.from(map.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([date, amount]) => ({
+          label: format(new Date(date + 'T00:00:00'), 'd MMM', { locale: fr }),
+          Dépenses: amount,
+        }))
+    } else {
+      // Group by month
+      const map = new Map<string, { expenses: number; income: number }>()
+      activeTransactions.forEach(t => {
+        const monthKey = t.date.substring(0, 7)
+        const existing = map.get(monthKey) || { expenses: 0, income: 0 }
+        if (t.type === 'expense') existing.expenses += Number(t.amount)
+        else existing.income += Number(t.amount)
+        map.set(monthKey, existing)
       })
-    return Array.from(map.entries())
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([date, amount]) => ({
-        date: format(new Date(date + 'T00:00:00'), 'd MMM', { locale: fr }),
-        Dépenses: amount,
-      }))
-  }, [monthlyTransactions])
+      return Array.from(map.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([monthKey, data]) => {
+          const [y, m] = monthKey.split('-')
+          return {
+            label: format(new Date(Number(y), Number(m) - 1, 1), 'MMM yy', { locale: fr }),
+            Dépenses: data.expenses,
+            Revenus: data.income,
+          }
+        })
+    }
+  }, [activeTab, activeTransactions])
 
   // Sorted transactions for the detail table
   const sortedTransactions = useMemo(() => {
-    return [...monthlyTransactions].sort((a, b) => {
+    return [...activeTransactions].sort((a, b) => {
       let cmp = 0
       if (sortField === 'date') cmp = a.date.localeCompare(b.date)
       else if (sortField === 'amount') cmp = Number(a.amount) - Number(b.amount)
@@ -75,7 +119,7 @@ export default function DashboardClient({ monthlyTransactions, weeklyTransaction
       else if (sortField === 'category') cmp = (a.categories?.name || '').localeCompare(b.categories?.name || '')
       return sortDir === 'asc' ? cmp : -cmp
     })
-  }, [monthlyTransactions, sortField, sortDir])
+  }, [activeTransactions, sortField, sortDir])
 
   const handleSort = (field: SortField) => {
     if (sortField === field) setSortDir(d => d === 'asc' ? 'desc' : 'asc')
@@ -87,7 +131,7 @@ export default function DashboardClient({ monthlyTransactions, weeklyTransaction
     return <span className="text-emerald-600 ml-1">{sortDir === 'asc' ? '↑' : '↓'}</span>
   }
 
-  // Budget progress
+  // Budget progress (monthly only)
   const overallBudget = budgets.find(b => !b.category_id)
   const budgetUsed = monthlyExpenses
   const budgetPct = overallBudget ? Math.min(100, (budgetUsed / Number(overallBudget.amount)) * 100) : null
@@ -95,28 +139,65 @@ export default function DashboardClient({ monthlyTransactions, weeklyTransaction
   const [year, month] = currentMonth.split('-')
   const monthLabel = format(new Date(Number(year), Number(month) - 1, 1), 'MMMM yyyy', { locale: fr })
 
+  const tabLabel = activeTab === 'month' ? `— ${monthLabel}` : activeTab === 'year' ? `— ${year}` : '— Tout'
+
+  const tabs: { id: PeriodTab; label: string; icon: string }[] = [
+    { id: 'month', label: 'Ce mois', icon: '📅' },
+    { id: 'year', label: 'Cette année', icon: '📆' },
+    { id: 'all', label: 'Tout', icon: '🗂️' },
+  ]
+
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-gray-900 capitalize">{monthLabel}</h1>
 
+      {/* Period Tabs */}
+      <div className="flex gap-2 bg-gray-100 p-1 rounded-xl w-fit">
+        {tabs.map(tab => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              activeTab === tab.id
+                ? 'bg-white text-emerald-700 shadow-sm'
+                : 'text-gray-600 hover:text-gray-800'
+            }`}
+          >
+            <span>{tab.icon}</span>
+            <span>{tab.label}</span>
+          </button>
+        ))}
+      </div>
+
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <p className="text-sm text-gray-500">Dépenses du mois</p>
-          <p className="text-3xl font-bold text-red-600 mt-1">{monthlyExpenses.toFixed(2)} MAD</p>
+          <p className="text-sm text-gray-500">
+            {activeTab === 'month' ? 'Dépenses du mois' : activeTab === 'year' ? 'Dépenses cette année' : 'Total dépenses'}
+          </p>
+          <p className="text-3xl font-bold text-red-600 mt-1">{activeExpenses.toFixed(2)} MAD</p>
         </div>
         <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <p className="text-sm text-gray-500">Revenus du mois</p>
-          <p className="text-3xl font-bold text-emerald-600 mt-1">{monthlyIncome.toFixed(2)} MAD</p>
+          <p className="text-sm text-gray-500">
+            {activeTab === 'month' ? 'Revenus du mois' : activeTab === 'year' ? 'Revenus cette année' : 'Total revenus'}
+          </p>
+          <p className="text-3xl font-bold text-emerald-600 mt-1">{activeIncome.toFixed(2)} MAD</p>
         </div>
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <p className="text-sm text-gray-500">Dépenses cette semaine</p>
-          <p className="text-3xl font-bold text-orange-600 mt-1">{weeklyExpenses.toFixed(2)} MAD</p>
+        <div className={`rounded-xl p-6 shadow-sm border ${activeIncome - activeExpenses >= 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-200'}`}>
+          <p className="text-sm text-gray-500">
+            {activeTab === 'month' ? 'Solde du mois' : activeTab === 'year' ? 'Solde cette année' : 'Solde total'}
+          </p>
+          <p className={`text-3xl font-bold mt-1 ${activeIncome - activeExpenses >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>
+            {activeIncome - activeExpenses >= 0 ? '+' : ''}{(activeIncome - activeExpenses).toFixed(2)} MAD
+          </p>
+          {activeTab === 'month' && (
+            <p className="text-xs text-gray-400 mt-1">Dépenses cette semaine: {weeklyExpenses.toFixed(2)} MAD</p>
+          )}
         </div>
       </div>
 
-      {/* Budget Progress */}
-      {overallBudget && budgetPct !== null && (
+      {/* Budget Progress (month tab only) */}
+      {activeTab === 'month' && overallBudget && budgetPct !== null && (
         <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
           <div className="flex justify-between items-center mb-2">
             <p className="font-semibold text-gray-700">Budget mensuel global</p>
@@ -133,21 +214,35 @@ export default function DashboardClient({ monthlyTransactions, weeklyTransaction
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Daily Bar Chart */}
+        {/* Chart */}
         <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <h2 className="font-bold text-gray-800 mb-4">Dépenses quotidiennes</h2>
-          {dailyData.length > 0 ? (
+          <h2 className="font-bold text-gray-800 mb-4">
+            {activeTab === 'month' ? 'Dépenses quotidiennes' : 'Évolution mensuelle'}
+          </h2>
+          {chartData.length > 0 ? (
             <ResponsiveContainer width="100%" height={250}>
-              <BarChart data={dailyData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip formatter={(v) => [`${Number(v).toFixed(2)} MAD`, 'Dépenses']} />
-                <Bar dataKey="Dépenses" fill="#059669" radius={[4, 4, 0, 0]} />
-              </BarChart>
+              {activeTab === 'month' ? (
+                <BarChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="label" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} />
+                  <Tooltip formatter={(v) => [`${Number(v).toFixed(2)} MAD`, 'Dépenses']} />
+                  <Bar dataKey="Dépenses" fill="#059669" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              ) : (
+                <LineChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="label" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} />
+                  <Tooltip formatter={(v, name) => [`${Number(v).toFixed(2)} MAD`, name as string]} />
+                  <Line type="monotone" dataKey="Dépenses" stroke="#ef4444" strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="Revenus" stroke="#059669" strokeWidth={2} strokeDasharray="5 5" dot={false} />
+                  <Legend />
+                </LineChart>
+              )}
             </ResponsiveContainer>
           ) : (
-            <p className="text-gray-400 text-center py-16">Aucune dépense ce mois</p>
+            <p className="text-gray-400 text-center py-16">Aucune dépense pour cette période</p>
           )}
         </div>
 
@@ -175,7 +270,7 @@ export default function DashboardClient({ monthlyTransactions, weeklyTransaction
               </PieChart>
             </ResponsiveContainer>
           ) : (
-            <p className="text-gray-400 text-center py-16">Aucune dépense ce mois</p>
+            <p className="text-gray-400 text-center py-16">Aucune dépense pour cette période</p>
           )}
         </div>
       </div>
@@ -183,9 +278,9 @@ export default function DashboardClient({ monthlyTransactions, weeklyTransaction
       {/* Recent Transactions */}
       <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
         <h2 className="font-bold text-gray-800 mb-4">Transactions récentes</h2>
-        {monthlyTransactions.length > 0 ? (
+        {activeTransactions.length > 0 ? (
           <div className="space-y-2">
-            {monthlyTransactions.slice(0, 5).map(t => (
+            {activeTransactions.slice(0, 5).map(t => (
               <div key={t.id} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
                 <div className="flex items-center gap-3">
                   <span className="text-xl">{t.categories?.icon || '📦'}</span>
@@ -201,18 +296,18 @@ export default function DashboardClient({ monthlyTransactions, weeklyTransaction
             ))}
           </div>
         ) : (
-          <p className="text-gray-400 text-center py-8">Aucune transaction ce mois</p>
+          <p className="text-gray-400 text-center py-8">Aucune transaction pour cette période</p>
         )}
       </div>
 
       {/* Excel-like Detailed Table */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h2 className="font-bold text-gray-800">📊 Détail des transactions — {monthLabel}</h2>
-          <span className="text-sm text-gray-500 bg-gray-50 px-3 py-1 rounded-full">{monthlyTransactions.length} transaction{monthlyTransactions.length !== 1 ? 's' : ''}</span>
+          <h2 className="font-bold text-gray-800">📊 Détail des transactions {tabLabel}</h2>
+          <span className="text-sm text-gray-500 bg-gray-50 px-3 py-1 rounded-full">{activeTransactions.length} transaction{activeTransactions.length !== 1 ? 's' : ''}</span>
         </div>
 
-        {monthlyTransactions.length > 0 ? (
+        {activeTransactions.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -297,12 +392,12 @@ export default function DashboardClient({ monthlyTransactions, weeklyTransaction
               <tfoot>
                 <tr className="bg-gray-50 border-t-2 border-gray-200 font-semibold">
                   <td colSpan={6} className="px-4 py-3 text-gray-700 text-sm">
-                    Total — {monthlyTransactions.length} transaction{monthlyTransactions.length !== 1 ? 's' : ''}
+                    Total — {activeTransactions.length} transaction{activeTransactions.length !== 1 ? 's' : ''}
                   </td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
-                    <span className="text-red-600 tabular-nums">−{monthlyExpenses.toFixed(2)}</span>
+                    <span className="text-red-600 tabular-nums">−{activeExpenses.toFixed(2)}</span>
                     <span className="text-gray-400 mx-1">/</span>
-                    <span className="text-emerald-600 tabular-nums">+{monthlyIncome.toFixed(2)}</span>
+                    <span className="text-emerald-600 tabular-nums">+{activeIncome.toFixed(2)}</span>
                     <span className="text-gray-500 text-xs ml-1">MAD</span>
                   </td>
                 </tr>
@@ -312,7 +407,7 @@ export default function DashboardClient({ monthlyTransactions, weeklyTransaction
         ) : (
           <div className="text-center py-16 text-gray-400">
             <p className="text-3xl mb-2">📋</p>
-            <p className="text-sm">Aucune transaction ce mois</p>
+            <p className="text-sm">Aucune transaction pour cette période</p>
           </div>
         )}
       </div>

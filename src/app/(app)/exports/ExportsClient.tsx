@@ -20,27 +20,45 @@ export default function ExportsClient({ userId }: Props) {
     const lastDay = new Date(Number(year), Number(mon), 0).getDate()
     const end = `${year}-${mon}-${lastDay}`
 
-    const { data } = await supabase
-      .from('transactions')
-      .select('*, categories(*)')
-      .eq('user_id', userId)
-      .gte('date', start)
-      .lte('date', end)
-      .order('date', { ascending: true })
+    const [{ data: transactions }, { data: incomeRows }, { data: budgets }] = await Promise.all([
+      supabase
+        .from('transactions')
+        .select('*, categories(*)')
+        .eq('user_id', userId)
+        .gte('date', start)
+        .lte('date', end)
+        .order('date', { ascending: true }),
+      supabase
+        .from('income_config')
+        .select('*')
+        .eq('user_id', userId)
+        .eq('month', month)
+        .limit(1),
+      supabase
+        .from('budgets')
+        .select('*, categories(*)')
+        .eq('user_id', userId)
+        .eq('month', month),
+    ])
 
-    return data || []
+    return {
+      transactions: transactions || [],
+      incomeConfig: incomeRows?.[0] ?? null,
+      budgets: budgets || [],
+    }
   }
 
   const exportCSV = async () => {
     setLoading(true)
-    const data = await fetchData()
+    const { transactions } = await fetchData()
 
     const rows = [
-      ['Date', 'Type', 'Catégorie', 'Montant (MAD)', 'Note'],
-      ...data.map(t => [
+      ['Date', 'Type', 'Catégorie', 'Bénéficiaire', 'Montant (MAD)', 'Note'],
+      ...transactions.map(t => [
         t.date,
         t.type === 'expense' ? 'Dépense' : 'Revenu',
         t.categories?.name || '',
+        t.payee || '',
         Number(t.amount).toFixed(2),
         t.note || '',
       ])
@@ -59,7 +77,7 @@ export default function ExportsClient({ userId }: Props) {
 
   const exportPDF = async () => {
     setLoading(true)
-    const data = await fetchData()
+    const { transactions, incomeConfig, budgets } = await fetchData()
 
     const { default: jsPDF } = await import('jspdf')
     const { default: autoTable } = await import('jspdf-autotable')
@@ -68,8 +86,12 @@ export default function ExportsClient({ userId }: Props) {
     const [year, mon] = month.split('-')
     const monthLabel = format(new Date(Number(year), Number(mon) - 1, 1), 'MMMM yyyy', { locale: fr })
 
-    const totalExpenses = data.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0)
-    const totalIncome = data.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0)
+    const totalExpenses = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0)
+    const totalIncome = transactions.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0)
+    const salary = incomeConfig?.salary ?? 0
+    const otherIncome = incomeConfig?.other_income ?? 0
+    const totalRevenue = salary + otherIncome
+    const benefit = totalRevenue > 0 ? totalRevenue - totalExpenses : totalIncome - totalExpenses
 
     // Title
     doc.setFontSize(20)
@@ -80,20 +102,106 @@ export default function ExportsClient({ userId }: Props) {
     doc.text(`Résumé du mois - ${monthLabel}`, 14, 30)
 
     // Summary
-    doc.setFontSize(12)
+    doc.setFontSize(11)
     doc.setTextColor(80, 80, 80)
-    doc.text(`Total dépenses: ${totalExpenses.toFixed(2)} MAD`, 14, 45)
-    doc.text(`Total revenus: ${totalIncome.toFixed(2)} MAD`, 14, 53)
-    doc.text(`Solde: ${(totalIncome - totalExpenses).toFixed(2)} MAD`, 14, 61)
+    let y = 44
+
+    if (salary > 0 || otherIncome > 0) {
+      doc.setFontSize(12)
+      doc.setTextColor(5, 150, 105)
+      doc.text('Revenus configurés', 14, y)
+      y += 8
+      doc.setFontSize(11)
+      doc.setTextColor(80, 80, 80)
+      if (salary > 0) {
+        doc.text(`Salaire mensuel: ${salary.toFixed(2)} MAD`, 14, y)
+        y += 7
+      }
+      if (otherIncome > 0) {
+        doc.text(`Autres revenus: ${otherIncome.toFixed(2)} MAD`, 14, y)
+        y += 7
+      }
+      doc.text(`Total revenus configurés: ${totalRevenue.toFixed(2)} MAD`, 14, y)
+      y += 10
+    }
+
+    doc.setFontSize(12)
+    doc.setTextColor(5, 150, 105)
+    doc.text('Résumé financier', 14, y)
+    y += 8
+    doc.setFontSize(11)
+    doc.setTextColor(80, 80, 80)
+    doc.text(`Total dépenses: ${totalExpenses.toFixed(2)} MAD`, 14, y)
+    y += 7
+    doc.text(`Total revenus (transactions): ${totalIncome.toFixed(2)} MAD`, 14, y)
+    y += 7
+
+    const benefitPositive = benefit >= 0
+    doc.setTextColor(benefitPositive ? 5 : 220, benefitPositive ? 150 : 38, benefitPositive ? 105 : 38)
+    doc.text(`Bénéfice net: ${benefit >= 0 ? '+' : ''}${benefit.toFixed(2)} MAD`, 14, y)
+    y += 7
+    doc.setTextColor(80, 80, 80)
+
+    // Budget objectives section
+    const overallBudget = budgets.find(b => !b.category_id)
+    const categoryBudgets = budgets.filter(b => b.category_id)
+
+    if (overallBudget || categoryBudgets.length > 0) {
+      y += 4
+      doc.setFontSize(12)
+      doc.setTextColor(5, 150, 105)
+      doc.text('Objectifs budgétaires', 14, y)
+      y += 8
+      doc.setFontSize(11)
+
+      if (overallBudget) {
+        const pct = (totalExpenses / Number(overallBudget.amount)) * 100
+        const achieved = pct <= 100
+        doc.setTextColor(achieved ? 5 : 220, achieved ? 150 : 38, achieved ? 105 : 38)
+        const status = achieved ? '[OK] Objectif atteint' : '[!] Objectif depasse'
+        doc.text(
+          `Budget global: ${totalExpenses.toFixed(2)} / ${Number(overallBudget.amount).toFixed(2)} MAD (${pct.toFixed(0)}%) — ${status}`,
+          14, y
+        )
+        y += 7
+      }
+
+      if (categoryBudgets.length > 0) {
+        const categorySpend = new Map<string, number>()
+        transactions.filter(t => t.type === 'expense' && t.category_id).forEach(t => {
+          categorySpend.set(t.category_id!, (categorySpend.get(t.category_id!) || 0) + Number(t.amount))
+        })
+
+        for (const budget of categoryBudgets) {
+          const spent = categorySpend.get(budget.category_id!) || 0
+          const pct = (spent / Number(budget.amount)) * 100
+          const achieved = pct <= 100
+          doc.setTextColor(achieved ? 5 : 220, achieved ? 150 : 38, achieved ? 105 : 38)
+          const catName = budget.categories?.name || 'Categorie'
+          doc.text(
+            `${catName}: ${spent.toFixed(2)} / ${Number(budget.amount).toFixed(2)} MAD (${pct.toFixed(0)}%) — ${achieved ? '[OK] Objectif atteint' : '[!] Objectif depasse'}`,
+            14, y
+          )
+          y += 7
+          if (y > 270) {
+            doc.addPage()
+            y = 20
+          }
+        }
+      }
+      doc.setTextColor(80, 80, 80)
+      y += 4
+    }
 
     // Table
     autoTable(doc, {
-      startY: 70,
-      head: [['Date', 'Type', 'Catégorie', 'Montant (MAD)', 'Note']],
-      body: data.map(t => [
+      startY: y + 2,
+      head: [['Date', 'Type', 'Catégorie', 'Bénéficiaire', 'Montant (MAD)', 'Note']],
+      body: transactions.map(t => [
         t.date,
         t.type === 'expense' ? 'Dépense' : 'Revenu',
         t.categories?.name || '-',
+        t.payee || '-',
         Number(t.amount).toFixed(2),
         t.note || '-',
       ]),
@@ -143,7 +251,7 @@ export default function ExportsClient({ userId }: Props) {
           <div className="text-3xl mb-3">📄</div>
           <h3 className="font-bold text-gray-800 mb-2">Résumé du mois (PDF)</h3>
           <p className="text-gray-500 text-sm mb-4">
-            Générez un PDF formaté &quot;Résumé du mois&quot;. Idéal pour vos dossiers banque, location, bourse ou visa.
+            Générez un PDF complet incluant salaire, bénéfice net, objectifs budgétaires et toutes les transactions du mois.
           </p>
           <button
             onClick={exportPDF}
@@ -158,7 +266,7 @@ export default function ExportsClient({ userId }: Props) {
       <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
         <p className="text-emerald-700 text-sm font-medium">💡 Conseil</p>
         <p className="text-emerald-600 text-sm mt-1">
-          Le PDF &quot;Résumé du mois&quot; inclut toutes vos transactions, le total des dépenses, revenus et solde.
+          Le PDF &quot;Résumé du mois&quot; inclut le salaire, les autres revenus, le bénéfice net, l&apos;état de vos objectifs budgétaires et toutes vos transactions.
           Parfait pour justifier vos finances auprès d&apos;une banque, d&apos;un propriétaire ou d&apos;une ambassade.
         </p>
       </div>
