@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import Script from 'next/script'
 import './globals.css'
 import ServiceWorkerRegistration from '@/components/ServiceWorkerRegistration'
 
@@ -43,10 +44,20 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
+  const adsensePublisherId = process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID
+
   return (
     <html lang="fr">
       <body className="font-sans antialiased">
         <ServiceWorkerRegistration />
+        {adsensePublisherId && (
+          <Script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsensePublisherId}`}
+            crossOrigin="anonymous"
+            strategy="lazyOnload"
+          />
+        )}
         {children}
       </body>
     </html>

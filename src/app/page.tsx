@@ -1,7 +1,9 @@
 import Link from 'next/link'
 import InstallPwaButton from '@/components/InstallPwaButton'
+import AdBanner from '@/components/AdBanner'
 
 export default function LandingPage() {
+  const adSlotLanding = process.env.NEXT_PUBLIC_AD_SLOT_LANDING ?? ''
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100">
       {/* Header */}
@@ -134,6 +136,16 @@ export default function LandingPage() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Ad Banner between installation and pricing sections */}
+      <section className="max-w-4xl mx-auto px-4 py-4">
+        <AdBanner
+          adSlot={adSlotLanding}
+          adFormat="horizontal"
+          fullWidthResponsive
+          className="w-full"
+        />
       </section>
 
       {/* Pricing Section */}
