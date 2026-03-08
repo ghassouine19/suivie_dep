@@ -48,6 +48,24 @@ export default function RootLayout({
 
   return (
     <html lang="fr">
+      <head>
+        {/* Set Google consent defaults to denied before any ad scripts load.
+            Google's CMP (option 2) will call gtag('consent','update',...) itself
+            once the user makes a choice. */}
+        <Script id="google-consent-default" strategy="beforeInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('consent', 'default', {
+              analytics_storage: 'denied',
+              ad_storage: 'denied',
+              ad_user_data: 'denied',
+              ad_personalization: 'denied',
+              wait_for_update: 2000
+            });
+          `}
+        </Script>
+      </head>
       <body className="font-sans antialiased">
         <ServiceWorkerRegistration />
         {adsensePublisherId && (
