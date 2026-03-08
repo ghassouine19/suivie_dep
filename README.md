@@ -185,6 +185,121 @@ NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_...
 
 Consultez la [documentation Stripe](https://stripe.com/docs/billing/quickstart) pour créer des abonnements.
 
+---
+
+## 📢 Configuration Google AdSense (publicités)
+
+Budget Maroc supporte les bannières publicitaires Google AdSense. Voici le guide complet, étape par étape.
+
+### Étape 1 — Créer un compte AdSense (gratuit)
+
+Rendez-vous sur [adsense.google.com](https://adsense.google.com) et créez un compte gratuit avec votre email Google.
+
+> ✅ AdSense est **entièrement gratuit** — contrairement au Play Store (25$), il ne coûte rien pour s'inscrire.
+
+---
+
+### Étape 2 — Trouver votre Publisher ID
+
+Après inscription, votre **Publisher ID** se trouve à plusieurs endroits :
+
+**Méthode A — Dans le code de vérification** (affiché au moment de valider le site) :
+```html
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
+     crossorigin="anonymous"></script>
+```
+→ Copiez la valeur `ca-pub-XXXXXXXXXXXXXXXX` (le `client=` dans l'URL).
+
+**Méthode B — Dans les paramètres du compte** :
+1. Cliquez sur l'icône ⚙️ **Paramètres** (en bas à gauche)
+2. → **Informations du compte**
+3. Copiez le **Code de l'éditeur** (format `ca-pub-XXXXXXXXXXXXXXXX`)
+
+---
+
+### Étape 3 — Valider la propriété de votre site
+
+Pour que Google vérifie que vous êtes propriétaire de `suivie-dep.vercel.app`, utilisez la méthode **"Extrait ads.txt"** (la plus simple) :
+
+1. Dans AdSense → **Sites** → cliquez sur votre site
+2. Sélectionnez l'onglet **"Extrait ads.txt"**
+3. **Définissez d'abord votre Publisher ID** dans les variables d'environnement Vercel (voir Étape 4 ci-dessous)
+4. Redéployez → le fichier `https://suivie-dep.vercel.app/ads.txt` sera généré automatiquement
+5. Revenez dans AdSense et cliquez **"Valider"**
+
+> 💡 Le fichier `/ads.txt` est généré automatiquement par l'application à partir de votre `NEXT_PUBLIC_ADSENSE_PUBLISHER_ID`. Vous n'avez rien à modifier dans le code.
+
+---
+
+### Étape 4 — Configurer les variables d'environnement sur Vercel
+
+1. Allez sur [vercel.com](https://vercel.com) → votre projet `suivie_dep`
+2. Cliquez sur **Settings** → **Environment Variables**
+3. Ajoutez ces variables (cliquez **Add** pour chaque) :
+
+| Variable | Valeur | Quand disponible |
+|---|---|---|
+| `NEXT_PUBLIC_ADSENSE_PUBLISHER_ID` | `ca-pub-XXXXXXXXXXXXXXXX` | **Maintenant** (visible dans votre dashboard AdSense) |
+| `NEXT_PUBLIC_AD_SLOT_TOP` | ex: `1234567890` | **Après approbation** (voir Étape 6) |
+| `NEXT_PUBLIC_AD_SLOT_LANDING` | ex: `0987654321` | **Après approbation** (voir Étape 6) |
+
+4. Cliquez **Save** puis **Redeploy** (onglet **Deployments** → ⋯ → **Redeploy**)
+
+> ⚠️ Ajoutez `NEXT_PUBLIC_ADSENSE_PUBLISHER_ID` maintenant pour la validation du site. Les `AD_SLOT_*` peuvent être ajoutés plus tard après approbation.
+
+---
+
+### Étape 5 — Attendre l'approbation
+
+Google examine votre site et l'approuve généralement en **1 à 14 jours**. Vous recevrez un email de confirmation.
+
+Pendant ce temps, les emplacements publicitaires affichent un placeholder gris dans votre app.
+
+---
+
+### Étape 6 — Créer les blocs publicitaires et récupérer les Slot IDs
+
+**C'est cette étape qui vous donne les `NEXT_PUBLIC_AD_SLOT_*`.**
+
+Après approbation :
+
+1. Dans AdSense → menu de gauche → **Annonces** → **Par bloc d'annonces**
+2. Cliquez **Nouveau bloc d'annonces** → **Annonces display**
+3. Donnez un nom (ex: `Banner Top App`) → Format : **Horizontal (728×90)** → Cliquez **Créer**
+4. AdSense génère un code comme :
+   ```html
+   <ins class="adsbygoogle"
+        data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+        data-ad-slot="1234567890"
+        ...>
+   ```
+5. Copiez la valeur de `data-ad-slot` (ex: `1234567890`) → c'est votre **Slot ID**
+
+Répétez pour créer un second bloc (ex: `Banner Landing Page`) et notez son Slot ID.
+
+Puis retournez dans Vercel → **Environment Variables** et ajoutez :
+- `NEXT_PUBLIC_AD_SLOT_TOP` = Slot ID du premier bloc
+- `NEXT_PUBLIC_AD_SLOT_LANDING` = Slot ID du second bloc
+
+Redéployez → les vraies publicités apparaissent ! 🎉
+
+---
+
+### Récapitulatif visuel
+
+```
+Maintenant :
+  ✅ NEXT_PUBLIC_ADSENSE_PUBLISHER_ID = ca-pub-XXXXXXXXXXXXXXXX
+  ⏳ NEXT_PUBLIC_AD_SLOT_TOP          = (après approbation)
+  ⏳ NEXT_PUBLIC_AD_SLOT_LANDING      = (après approbation)
+
+Après approbation AdSense :
+  ✅ NEXT_PUBLIC_AD_SLOT_TOP          = 1234567890
+  ✅ NEXT_PUBLIC_AD_SLOT_LANDING      = 0987654321
+```
+
+---
+
 ## Stack technique
 
 - **Next.js 15** (App Router, rendu serveur)
@@ -259,6 +374,9 @@ Accédez à [http://localhost:3000](http://localhost:3000)
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | URL de votre projet Supabase | ✅ |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clé anonyme publique Supabase | ✅ |
+| `NEXT_PUBLIC_ADSENSE_PUBLISHER_ID` | Publisher ID Google AdSense (ex: `ca-pub-XXXXXXXXXXXXXXXX`) — voir [guide AdSense](#-configuration-google-adsense-publicités) | ⚡ Optionnel |
+| `NEXT_PUBLIC_AD_SLOT_TOP` | Slot ID du bloc pub dans l'app (disponible après approbation AdSense) | ⚡ Optionnel |
+| `NEXT_PUBLIC_AD_SLOT_LANDING` | Slot ID du bloc pub sur la landing page (disponible après approbation AdSense) | ⚡ Optionnel |
 
 > **CI (GitHub Actions)** : Pour que le workflow de build fonctionne, ajoutez ces mêmes variables comme **secrets du dépôt** dans **Settings > Secrets and variables > Actions**.
 
@@ -274,6 +392,7 @@ Vercel est la plateforme officielle pour les apps Next.js. Déploiement en quelq
 4. Dans **Environment Variables**, ajoutez :
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `NEXT_PUBLIC_ADSENSE_PUBLISHER_ID` (si vous avez un compte AdSense)
 5. Cliquez sur **Deploy**
 
 Chaque `git push` sur `main` redéploie automatiquement l'application.
