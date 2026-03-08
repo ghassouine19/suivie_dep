@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import Script from 'next/script'
 import './globals.css'
 import ServiceWorkerRegistration from '@/components/ServiceWorkerRegistration'
+import CookieConsent from '@/components/CookieConsent'
 
 export const metadata: Metadata = {
   title: 'Budget Maroc - Suivi des dépenses',
@@ -48,6 +49,27 @@ export default function RootLayout({
 
   return (
     <html lang="fr">
+      <head>
+        {/* Set Google consent defaults to denied before any ad scripts load (GDPR / TCF compliance) */}
+        <Script id="google-consent-default" strategy="beforeInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('consent', 'default', {
+              analytics_storage: 'denied',
+              ad_storage: 'denied',
+              ad_user_data: 'denied',
+              ad_personalization: 'denied',
+              wait_for_update: 2000
+            });
+            // Restore consent from localStorage if already given
+            try {
+              const stored = localStorage.getItem('cookie_consent_v1');
+              if (stored) { gtag('consent', 'update', JSON.parse(stored)); }
+            } catch(e) {}
+          `}
+        </Script>
+      </head>
       <body className="font-sans antialiased">
         <ServiceWorkerRegistration />
         {adsensePublisherId && (
@@ -59,6 +81,7 @@ export default function RootLayout({
           />
         )}
         {children}
+        <CookieConsent />
       </body>
     </html>
   )
