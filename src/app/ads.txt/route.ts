@@ -6,8 +6,8 @@ import { NextResponse } from 'next/server'
  * Pour activer, définissez NEXT_PUBLIC_ADSENSE_PUBLISHER_ID dans vos
  * variables d'environnement (ex: ca-pub-9037133086283064).
  *
- * Format standard ads.txt :
- *   google.com, ca-pub-XXXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+ * Format standard ads.txt (le préfixe "ca-" est retiré automatiquement) :
+ *   google.com, pub-XXXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
  */
 export function GET() {
   const publisherId = process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID
@@ -19,7 +19,11 @@ export function GET() {
     })
   }
 
-  const content = `google.com, ${publisherId}, DIRECT, f08c47fec0942fa0\n`
+  // ads.txt uses "pub-XXXX" format — strip the "ca-" prefix if present
+  // (e.g. "ca-pub-9037133086283064" → "pub-9037133086283064")
+  const adsTxtId = publisherId.startsWith('ca-') ? publisherId.slice(3) : publisherId
+
+  const content = `google.com, ${adsTxtId}, DIRECT, f08c47fec0942fa0\n`
 
   return new NextResponse(content, {
     status: 200,
