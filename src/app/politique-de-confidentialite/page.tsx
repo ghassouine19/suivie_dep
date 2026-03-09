@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 }
 
 export default function PolitiqueConfidentialitePage() {
-  const lastUpdated = '1er mars 2025'
+  const lastUpdated = '9 mars 2026'
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100">
@@ -54,7 +54,7 @@ export default function PolitiqueConfidentialitePage() {
           <p className="text-gray-600 leading-relaxed mb-3">Nous collectons uniquement les données strictement nécessaires au fonctionnement de l&apos;application :</p>
           <ul className="list-disc pl-6 text-gray-600 space-y-2 mb-6">
             <li><strong>Données d&apos;identification :</strong> adresse e-mail et mot de passe (hashé) utilisés pour créer votre compte.</li>
-            <li><strong>Données financières :</strong> transactions (montant, date, catégorie, description), budgets et catégories que vous saisissez vous-même.</li>
+            <li><strong>Données financières :</strong> transactions (montant, date, catégorie, description), budgets, catégories, transactions récurrentes et objectifs d&apos;épargne que vous saisissez vous-même.</li>
             <li><strong>Données d&apos;utilisation :</strong> logs techniques anonymes pour détecter les erreurs et améliorer les performances (sans identification personnelle).</li>
           </ul>
           <p className="text-gray-600 leading-relaxed mb-6">
@@ -116,7 +116,10 @@ export default function PolitiqueConfidentialitePage() {
           </p>
 
           <h2 className="text-xl font-bold text-gray-900 mb-3">7. Vos droits</h2>
-          <p className="text-gray-600 leading-relaxed mb-3">Conformément au RGPD, vous disposez des droits suivants :</p>
+          <p className="text-gray-600 leading-relaxed mb-3">
+            Conformément au RGPD et à la <strong>loi marocaine n° 09-08 relative à la protection des personnes physiques
+            à l&apos;égard du traitement des données à caractère personnel</strong>, vous disposez des droits suivants :
+          </p>
           <ul className="list-disc pl-6 text-gray-600 space-y-2 mb-6">
             <li><strong>Droit d&apos;accès :</strong> vous pouvez demander une copie de toutes les données que nous détenons sur vous.</li>
             <li><strong>Droit de rectification :</strong> vous pouvez corriger vos données directement depuis l&apos;application.</li>
