@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   title: 'Budget Maroc - Suivi des dépenses',
   description: 'Gérez votre budget au Maroc. Export PDF/CSV pour dossier banque, location, bourse ou visa.',
   manifest: '/manifest.json',
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
