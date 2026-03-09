@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from 'react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, LineChart, Line } from 'recharts'
-import type { Transaction, Category, Budget } from '@/types'
+import type { Transaction, Category, Budget, SavingsGoal } from '@/types'
 import { format } from 'date-fns'
 import { fr } from 'date-fns/locale'
+import Link from 'next/link'
 
 interface Props {
   monthlyTransactions: Transaction[]
@@ -13,6 +14,7 @@ interface Props {
   allTransactions: Transaction[]
   categories: Category[]
   budgets: Budget[]
+  goals: SavingsGoal[]
   currentMonth: string
 }
 
@@ -26,6 +28,7 @@ export default function DashboardClient({
   yearlyTransactions,
   allTransactions,
   budgets,
+  goals,
   currentMonth,
 }: Props) {
   const [sortField, setSortField] = useState<SortField>('date')
@@ -133,8 +136,46 @@ export default function DashboardClient({
 
   // Budget progress (monthly only)
   const overallBudget = budgets.find(b => !b.category_id)
+  const categoryBudgets = budgets.filter(b => b.category_id)
   const budgetUsed = monthlyExpenses
   const budgetPct = overallBudget ? Math.min(100, (budgetUsed / Number(overallBudget.amount)) * 100) : null
+
+  // Monthly income (needed for savings rate)
+  const monthlyIncome = useMemo(() =>
+    monthlyTransactions.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0),
+    [monthlyTransactions]
+  )
+
+  // Category budget spend map
+  const categorySpendMap = useMemo(() => {
+    const map = new Map<string, number>()
+    monthlyTransactions.filter(t => t.type === 'expense' && t.category_id).forEach(t => {
+      map.set(t.category_id!, (map.get(t.category_id!) || 0) + Number(t.amount))
+    })
+    return map
+  }, [monthlyTransactions])
+
+  // Budget alerts: categories at ≥80%
+  const budgetAlerts = useMemo(() => categoryBudgets
+    .map(b => {
+      const spent = categorySpendMap.get(b.category_id!) || 0
+      const pct = (spent / Number(b.amount)) * 100
+      return { budget: b, spent, pct }
+    })
+    .filter(({ pct }) => pct >= 80)
+    .sort((a, b) => b.pct - a.pct),
+    [categoryBudgets, categorySpendMap]
+  )
+
+  // Savings rate this month
+  const savingsRate = monthlyIncome > 0 ? Math.max(0, ((monthlyIncome - monthlyExpenses) / monthlyIncome) * 100) : null
+
+  // Spending forecast (daily avg × days in month)
+  const today = new Date()
+  const dayOfMonth = today.getDate()
+  const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate()
+  const dailyAvg = dayOfMonth > 0 ? monthlyExpenses / dayOfMonth : 0
+  const forecast = dailyAvg * daysInMonth
 
   const [year, month] = currentMonth.split('-')
   const monthLabel = format(new Date(Number(year), Number(month) - 1, 1), 'MMMM yyyy', { locale: fr })
@@ -149,7 +190,15 @@ export default function DashboardClient({
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900 capitalize">{monthLabel}</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-gray-900 capitalize">{monthLabel}</h1>
+        <Link
+          href="/transactions"
+          className="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 font-medium text-sm"
+        >
+          + Ajouter
+        </Link>
+      </div>
 
       {/* Period Tabs */}
       <div className="flex gap-2 bg-gray-100 p-1 rounded-xl w-fit">
@@ -196,21 +245,101 @@ export default function DashboardClient({
         </div>
       </div>
 
-      {/* Budget Progress (month tab only) */}
-      {activeTab === 'month' && overallBudget && budgetPct !== null && (
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <div className="flex justify-between items-center mb-2">
-            <p className="font-semibold text-gray-700">Budget mensuel global</p>
-            <p className="text-sm text-gray-500">{budgetUsed.toFixed(2)} / {Number(overallBudget.amount).toFixed(2)} MAD</p>
+      {/* ── Month-only insights ────────────────────────────── */}
+      {activeTab === 'month' && (
+        <>
+          {/* Quick stats row */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+              <p className="text-xs text-gray-500 uppercase tracking-wide">Moy. / jour</p>
+              <p className="text-xl font-bold text-gray-900 mt-1">{dailyAvg.toFixed(0)} MAD</p>
+            </div>
+            <div className={`rounded-xl p-4 shadow-sm border ${
+              forecast > (overallBudget ? Number(overallBudget.amount) : Infinity)
+                ? 'bg-red-50 border-red-200' : 'bg-white border-gray-100'
+            }`}>
+              <p className="text-xs text-gray-500 uppercase tracking-wide">Prévision mois</p>
+              <p className="text-xl font-bold text-gray-900 mt-1">{forecast.toFixed(0)} MAD</p>
+            </div>
+            <div className={`rounded-xl p-4 shadow-sm border ${savingsRate !== null && savingsRate >= 20 ? 'bg-emerald-50 border-emerald-200' : 'bg-white border-gray-100'}`}>
+              <p className="text-xs text-gray-500 uppercase tracking-wide">Taux d&apos;épargne</p>
+              <p className={`text-xl font-bold mt-1 ${savingsRate !== null && savingsRate >= 20 ? 'text-emerald-700' : 'text-gray-900'}`}>
+                {savingsRate !== null ? `${savingsRate.toFixed(0)}%` : '—'}
+              </p>
+            </div>
+            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+              <p className="text-xs text-gray-500 uppercase tracking-wide">Transactions</p>
+              <p className="text-xl font-bold text-gray-900 mt-1">{monthlyTransactions.length}</p>
+            </div>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-3">
-            <div
-              className={`h-3 rounded-full transition-all ${budgetPct >= 90 ? 'bg-red-500' : budgetPct >= 70 ? 'bg-orange-500' : 'bg-emerald-500'}`}
-              style={{ width: `${budgetPct}%` }}
-            />
-          </div>
-          <p className="text-sm text-gray-500 mt-1">{budgetPct.toFixed(0)}% utilisé</p>
-        </div>
+
+          {/* Overall budget progress */}
+          {overallBudget && budgetPct !== null && (
+            <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+              <div className="flex justify-between items-center mb-2">
+                <p className="font-semibold text-gray-700">Budget mensuel global</p>
+                <p className="text-sm text-gray-500">{budgetUsed.toFixed(2)} / {Number(overallBudget.amount).toFixed(2)} MAD</p>
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-3">
+                <div
+                  className={`h-3 rounded-full transition-all ${budgetPct >= 100 ? 'bg-red-500' : budgetPct >= 80 ? 'bg-orange-500' : 'bg-emerald-500'}`}
+                  style={{ width: `${Math.min(100, budgetPct)}%` }}
+                />
+              </div>
+              <p className="text-sm text-gray-500 mt-1">{budgetPct.toFixed(0)}% utilisé</p>
+            </div>
+          )}
+
+          {/* Budget alerts */}
+          {budgetAlerts.length > 0 && (
+            <div className="space-y-2">
+              {budgetAlerts.map(({ budget, spent, pct }) => (
+                <div
+                  key={budget.id}
+                  className={`flex items-center gap-3 rounded-xl px-4 py-3 border ${pct >= 100 ? 'bg-red-50 border-red-200' : 'bg-orange-50 border-orange-200'}`}
+                >
+                  <span className="text-xl flex-shrink-0">{budget.categories?.icon || '🏷️'}</span>
+                  <div className="flex-1 min-w-0">
+                    <p className={`font-semibold text-sm ${pct >= 100 ? 'text-red-700' : 'text-orange-700'}`}>
+                      {pct >= 100 ? '🚨 Budget dépassé' : '⚠️ Budget presque atteint'} — {budget.categories?.name}
+                    </p>
+                    <p className="text-xs text-gray-500">{spent.toFixed(2)} / {Number(budget.amount).toFixed(2)} MAD ({pct.toFixed(0)}%)</p>
+                  </div>
+                  <Link href="/budgets" className="text-xs font-semibold text-gray-600 hover:underline flex-shrink-0">Voir →</Link>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Savings Goals widget */}
+          {goals.length > 0 && (
+            <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="font-bold text-gray-800">🏆 Objectifs d&apos;épargne</h2>
+                <Link href="/goals" className="text-xs text-emerald-600 font-semibold hover:underline">Voir tout →</Link>
+              </div>
+              <div className="space-y-3">
+                {goals.slice(0, 3).map(g => {
+                  const pct = Math.min(100, (Number(g.current_amount) / Number(g.target_amount)) * 100)
+                  return (
+                    <div key={g.id} className="flex items-center gap-3">
+                      <span className="text-xl flex-shrink-0">{g.icon}</span>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex justify-between text-xs mb-1">
+                          <span className="font-medium text-gray-700 truncate">{g.name}</span>
+                          <span className="text-gray-500 flex-shrink-0 ml-2">{pct.toFixed(0)}%</span>
+                        </div>
+                        <div className="w-full bg-gray-100 rounded-full h-2">
+                          <div className="h-2 rounded-full transition-all" style={{ width: `${pct}%`, backgroundColor: g.color }} />
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+        </>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
