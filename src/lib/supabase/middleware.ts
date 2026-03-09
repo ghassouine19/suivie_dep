@@ -27,7 +27,14 @@ export async function updateSession(request: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  let user = null
+  try {
+    const { data } = await supabase.auth.getUser()
+    user = data.user
+  } catch (error) {
+    // If Supabase is unreachable, treat as unauthenticated to keep public pages accessible
+    console.error('[middleware] Failed to get Supabase user:', error)
+  }
 
   const protectedPaths = ['/dashboard', '/transactions', '/categories', '/budgets', '/exports', '/sms-import']
   const isProtected = protectedPaths.some(path => request.nextUrl.pathname.startsWith(path))
