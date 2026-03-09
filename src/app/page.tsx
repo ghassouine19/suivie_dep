@@ -1,6 +1,16 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import InstallPwaButton from '@/components/InstallPwaButton'
 import AdBanner from '@/components/AdBanner'
+
+export const metadata: Metadata = {
+  title: 'Budget Maroc - Suivi des dépenses + Export PDF/CSV',
+  description:
+    'Gérez vos finances personnelles au Maroc. Suivi des dépenses, export PDF/CSV pour dossier banque, location, bourse ou visa. Application gratuite, sécurisée et disponible sur mobile.',
+  alternates: {
+    canonical: 'https://suivie-dep.vercel.app',
+  },
+}
 
 export default function LandingPage() {
   const adSlotLanding = process.env.NEXT_PUBLIC_AD_SLOT_LANDING ?? ''
@@ -256,6 +266,33 @@ export default function LandingPage() {
         <p>© {new Date().getFullYear()} Budget Maroc. Tous droits réservés.</p>
         <p className="mt-1 text-xs text-gray-400">Développé par Ghassouine Abderrahmane</p>
       </footer>
+
+      {/* JSON-LD structured data for the app */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'SoftwareApplication',
+            name: 'Budget Maroc',
+            url: 'https://suivie-dep.vercel.app',
+            description:
+              'Application de suivi des dépenses personnelles pour le Maroc. Export PDF/CSV pour dossiers banque, location, bourse ou visa.',
+            applicationCategory: 'FinanceApplication',
+            operatingSystem: 'Web, Android, iOS',
+            offers: {
+              '@type': 'Offer',
+              price: '0',
+              priceCurrency: 'MAD',
+            },
+            author: {
+              '@type': 'Person',
+              name: 'Ghassouine Abderrahmane',
+            },
+            inLanguage: 'fr',
+          }),
+        }}
+      />
     </div>
   )
 }
