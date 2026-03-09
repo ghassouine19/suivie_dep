@@ -247,12 +247,13 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer className="bg-white border-t border-gray-200 py-8 text-center text-gray-500 text-sm">
-        <p>
-          © {new Date().getFullYear()} Budget Maroc. Tous droits réservés.{' '}
-          <a href="mailto:contact@budgetmaroc.ma" className="hover:text-emerald-700 underline">
-            Contact
-          </a>
-        </p>
+        <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mb-3">
+          <Link href="/a-propos" className="hover:text-emerald-700 hover:underline">À propos</Link>
+          <Link href="/aide" className="hover:text-emerald-700 hover:underline">Aide & FAQ</Link>
+          <Link href="/politique-de-confidentialite" className="hover:text-emerald-700 hover:underline">Politique de confidentialité</Link>
+          <a href="mailto:contact@budgetmaroc.ma" className="hover:text-emerald-700 hover:underline">Contact</a>
+        </div>
+        <p>© {new Date().getFullYear()} Budget Maroc. Tous droits réservés.</p>
       </footer>
     </div>
   )
