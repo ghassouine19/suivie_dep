@@ -185,7 +185,7 @@ export default function LandingPage() {
               </ul>
               <Link
                 href="/register"
-                className="block w-full text-center py-3 px-6 bg-gray-100 text-gray-800 rounded-xl font-semibold hover:bg-gray-200 transition-colors"
+                className="block w-full text-center py-3 px-6 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 transition-colors"
               >
                 Commencer gratuitement
               </Link>
@@ -220,7 +220,7 @@ export default function LandingPage() {
                 ))}
               </ul>
               <a
-                href="mailto:contact@budgetmaroc.ma?subject=Intéressé par le Plan Pro"
+                href="mailto:ghassouine19abdou@gmail.com?subject=Intéressé par le Plan Pro"
                 className="block w-full text-center py-3 px-6 bg-white text-emerald-700 rounded-xl font-semibold hover:bg-emerald-50 transition-colors"
               >
                 Être notifié au lancement
@@ -231,9 +231,8 @@ export default function LandingPage() {
           {/* Support note */}
           <p className="mt-10 text-gray-600 text-sm">
             Vous aimez Budget Maroc ?{' '}
-            {/* TODO: remplacez ce lien par votre page de soutien (ex: https://www.buymeacoffee.com/VOTRE_NOM) */}
             <a
-              href="https://www.buymeacoffee.com/budgetmaroc"
+              href="https://buymeacoffee.com/ghassouine19"
               target="_blank"
               rel="noopener noreferrer"
               className="text-emerald-700 font-semibold hover:underline"
@@ -247,12 +246,15 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer className="bg-white border-t border-gray-200 py-8 text-center text-gray-500 text-sm">
-        <p>
-          © {new Date().getFullYear()} Budget Maroc. Tous droits réservés.{' '}
-          <a href="mailto:contact@budgetmaroc.ma" className="hover:text-emerald-700 underline">
-            Contact
-          </a>
-        </p>
+        <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mb-3">
+          <Link href="/a-propos" className="hover:text-emerald-700 hover:underline">À propos</Link>
+          <Link href="/aide" className="hover:text-emerald-700 hover:underline">Aide & FAQ</Link>
+          <Link href="/politique-de-confidentialite" className="hover:text-emerald-700 hover:underline">Politique de confidentialité</Link>
+          <a href="mailto:ghassouine19abdou@gmail.com" className="hover:text-emerald-700 hover:underline">Contact</a>
+          <a href="https://buymeacoffee.com/ghassouine19" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-700 hover:underline">☕ Support</a>
+        </div>
+        <p>© {new Date().getFullYear()} Budget Maroc. Tous droits réservés.</p>
+        <p className="mt-1 text-xs text-gray-400">Développé par Ghassouine Abderrahmane</p>
       </footer>
     </div>
   )

@@ -38,13 +38,16 @@ export default function TransactionsClient({ transactions, categories, userId }:
   const [editId, setEditId] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [filterType, setFilterType] = useState<'all' | 'expense' | 'income'>('all')
+  const [filterCategory, setFilterCategory] = useState('')
+  const [dateFrom, setDateFrom] = useState('')
+  const [dateTo, setDateTo] = useState('')
+  const [sortDir, setSortDir] = useState<SortDir>('desc')
   const [filter, setFilter] = useState('')
   const [sortKey, setSortKey] = useState<SortKey>('date')
-  const [sortDir, setSortDir] = useState<SortDir>('desc')
+
   const router = useRouter()
   const supabase = createClient()
-
-  const openAdd = () => { setShowForm(true); setEditId(null); setForm(emptyForm) }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -113,13 +116,32 @@ export default function TransactionsClient({ transactions, categories, userId }:
     }
   }
 
-  const filtered = filter
-    ? transactions.filter(t =>
-        (t.categories?.name || '').toLowerCase().includes(filter.toLowerCase()) ||
-        (t.note || '').toLowerCase().includes(filter.toLowerCase()) ||
-        (t.payee || '').toLowerCase().includes(filter.toLowerCase())
+  const openAdd = () => { setShowForm(true); setEditId(null); setForm(emptyForm) }
+
+  const filtered = transactions.filter(t => {
+    if (filterType !== 'all' && t.type !== filterType) return false
+    if (filterCategory && t.category_id !== filterCategory) return false
+    if (dateFrom && t.date < dateFrom) return false
+    if (dateTo && t.date > dateTo) return false
+    if (filter) {
+      const q = filter.toLowerCase()
+      return (
+        (t.categories?.name || '').toLowerCase().includes(q) ||
+        (t.note || '').toLowerCase().includes(q) ||
+        (t.payee || '').toLowerCase().includes(q)
       )
-    : transactions
+    }
+    return true
+  })
+
+  const hasActiveFilters = filter || filterType !== 'all' || filterCategory || dateFrom || dateTo
+  const clearFilters = () => {
+    setFilter('')
+    setFilterType('all')
+    setFilterCategory('')
+    setDateFrom('')
+    setDateTo('')
+  }
 
   const sorted = [...filtered].sort((a, b) => {
     const cmp = sortKey === 'date'
@@ -153,14 +175,73 @@ export default function TransactionsClient({ transactions, categories, userId }:
         </button>
       </div>
 
-      {/* Search */}
-      <input
-        type="text"
-        value={filter}
-        onChange={e => setFilter(e.target.value)}
-        placeholder="Rechercher par catégorie, payé à ou note…"
-        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-      />
+      {/* Filters */}
+      <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 space-y-3">
+        <input
+          type="text"
+          value={filter}
+          onChange={e => setFilter(e.target.value)}
+          placeholder="🔍 Rechercher par catégorie, bénéficiaire ou note…"
+          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        />
+        <div className="flex flex-wrap gap-2">
+          {/* Type filter */}
+          <div className="flex rounded-lg overflow-hidden border border-gray-200 text-sm">
+            {(['all', 'expense', 'income'] as const).map(t => (
+              <button
+                key={t}
+                onClick={() => setFilterType(t)}
+                className={`px-3 py-1.5 font-medium transition-colors ${filterType === t ? 'bg-emerald-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
+              >
+                {t === 'all' ? 'Tout' : t === 'expense' ? '↓ Dépenses' : '↑ Revenus'}
+              </button>
+            ))}
+          </div>
+          {/* Category filter */}
+          <select
+            value={filterCategory}
+            onChange={e => setFilterCategory(e.target.value)}
+            className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          >
+            <option value="">Toutes catégories</option>
+            {categories.map(c => (
+              <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
+            ))}
+          </select>
+          {/* Date range */}
+          <input
+            type="date"
+            value={dateFrom}
+            onChange={e => setDateFrom(e.target.value)}
+            className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            title="Du"
+          />
+          <input
+            type="date"
+            value={dateTo}
+            onChange={e => setDateTo(e.target.value)}
+            className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            title="Au"
+          />
+          {hasActiveFilters && (
+            <button
+              onClick={clearFilters}
+              className="px-3 py-1.5 text-sm text-red-500 hover:text-red-700 font-medium border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
+            >
+              ✕ Effacer
+            </button>
+          )}
+        </div>
+        {/* Quick stats */}
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500 pt-1 border-t border-gray-50">
+          <span>{filtered.length} transaction{filtered.length !== 1 ? 's' : ''}</span>
+          <span className="text-red-500 font-medium">−{totalExpenses.toFixed(2)} MAD dépenses</span>
+          <span className="text-emerald-600 font-medium">+{totalIncome.toFixed(2)} MAD revenus</span>
+          <span className={`font-semibold ${totalIncome - totalExpenses >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>
+            Solde : {totalIncome - totalExpenses >= 0 ? '+' : ''}{(totalIncome - totalExpenses).toFixed(2)} MAD
+          </span>
+        </div>
+      </div>
 
       {/* Form Modal */}
       {showForm && (

@@ -39,6 +39,32 @@ export interface IncomeConfig {
   created_at: string
 }
 
+export interface RecurringTransaction {
+  id: string
+  user_id: string
+  title: string
+  amount: number
+  type: 'expense' | 'income'
+  category_id: string | null
+  frequency: 'weekly' | 'monthly' | 'yearly'
+  next_date: string
+  is_active: boolean
+  created_at: string
+  categories?: Category
+}
+
+export interface SavingsGoal {
+  id: string
+  user_id: string
+  name: string
+  target_amount: number
+  current_amount: number
+  deadline: string | null
+  icon: string
+  color: string
+  created_at: string
+}
+
 export const DEFAULT_CATEGORIES = [
   { name: 'Nourriture', color: '#f59e0b', icon: '🍔' },
   { name: 'Transport', color: '#3b82f6', icon: '🚗' },
@@ -55,3 +81,4 @@ export const DEFAULT_CATEGORIES = [
   { name: 'Salaire', color: '#22c55e', icon: '💵' },
   { name: 'Autres', color: '#9ca3af', icon: '📦' },
 ]
+

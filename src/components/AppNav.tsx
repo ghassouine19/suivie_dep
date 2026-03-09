@@ -15,8 +15,19 @@ const navItems = [
   { href: '/transactions', label: 'Transactions', shortLabel: 'Transactions', icon: '💸' },
   { href: '/categories', label: 'Catégories', shortLabel: 'Catégories', icon: '🏷️' },
   { href: '/budgets', label: 'Budgets', shortLabel: 'Budgets', icon: '🎯' },
+  { href: '/recurring', label: 'Récurrentes', shortLabel: 'Récurrentes', icon: '🔄' },
+  { href: '/goals', label: 'Objectifs', shortLabel: 'Objectifs', icon: '🏆' },
   { href: '/exports', label: 'Exports', shortLabel: 'Exports', icon: '📄' },
   { href: '/sms-import', label: 'Import SMS', shortLabel: 'SMS', icon: '📱' },
+  { href: '/settings', label: 'Paramètres', shortLabel: 'Réglages', icon: '⚙️' },
+]
+
+const bottomNavItems = [
+  { href: '/dashboard', label: 'Dashboard', icon: '📊' },
+  { href: '/transactions', label: 'Transactions', icon: '💸' },
+  { href: '/budgets', label: 'Budgets', icon: '🎯' },
+  { href: '/goals', label: 'Objectifs', icon: '🏆' },
+  { href: '/exports', label: 'Exports', icon: '📄' },
 ]
 
 export default function AppNav({ user }: AppNavProps) {
@@ -122,7 +133,7 @@ export default function AppNav({ user }: AppNavProps) {
       {/* Mobile bottom navigation bar */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10 safe-area-inset-bottom">
         <div className="grid grid-cols-5 h-16">
-          {navItems.slice(0, 5).map(item => (
+          {bottomNavItems.map(item => (
             <Link
               key={item.href}
               href={item.href}
@@ -133,7 +144,7 @@ export default function AppNav({ user }: AppNavProps) {
               }`}
             >
               <span className="text-xl leading-none">{item.icon}</span>
-              <span className="truncate px-1 text-[10px]">{item.shortLabel}</span>
+              <span className="truncate px-1 text-[10px]">{item.label}</span>
             </Link>
           ))}
         </div>
