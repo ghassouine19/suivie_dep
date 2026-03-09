@@ -6,8 +6,6 @@
   <component name="ChangeListManager">
     <list default="true" id="2c15528c-a6d1-418b-8660-3d5c9f6dad4c" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/twa-manifest.json" beforeDir="false" afterPath="$PROJECT_DIR$/twa-manifest.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -58,7 +56,8 @@
       <option name="presentableId" value="Default" />
       <updated>1772893419120</updated>
       <workItem from="1772893421920" duration="8224000" />
-      <workItem from="1772907230172" duration="161000" />
+      <workItem from="1772907230172" duration="2350000" />
+      <workItem from="1773064478446" duration="3941000" />
     </task>
     <servers />
   </component>

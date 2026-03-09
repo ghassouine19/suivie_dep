@@ -89,12 +89,12 @@ export default function CategoriesClient({ categories, userId }: Props) {
   }
 
   // Auto-seed default categories when none exist (guard prevents re-entry)
-  useEffect(() => {
-    if (categories.length === 0 && !loadingDefaults) {
-      handleCreateDefaults()
-    }
+  //useEffect(() => {
+    //if (categories.length === 0 && !loadingDefaults) {
+      //handleCreateDefaults()
+    //}
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  //}, [])
 
   return (
     <div className="space-y-4">
