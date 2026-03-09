@@ -232,7 +232,7 @@ export default function LandingPage() {
           <p className="mt-10 text-gray-600 text-sm">
             Vous aimez Budget Maroc ?{' '}
             <a
-              href="https://www.buymeacoffee.com/ghassouine19"
+              href="https://buymeacoffee.com/ghassouine19"
               target="_blank"
               rel="noopener noreferrer"
               className="text-emerald-700 font-semibold hover:underline"
@@ -251,7 +251,7 @@ export default function LandingPage() {
           <Link href="/aide" className="hover:text-emerald-700 hover:underline">Aide & FAQ</Link>
           <Link href="/politique-de-confidentialite" className="hover:text-emerald-700 hover:underline">Politique de confidentialité</Link>
           <a href="mailto:ghassouine19abdou@gmail.com" className="hover:text-emerald-700 hover:underline">Contact</a>
-          <a href="https://www.buymeacoffee.com/ghassouine19" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-700 hover:underline">☕ Support</a>
+          <a href="https://buymeacoffee.com/ghassouine19" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-700 hover:underline">☕ Support</a>
         </div>
         <p>© {new Date().getFullYear()} Budget Maroc. Tous droits réservés.</p>
         <p className="mt-1 text-xs text-gray-400">Développé par Ghassouine Abderrahmane</p>
