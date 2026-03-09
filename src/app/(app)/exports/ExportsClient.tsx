@@ -226,7 +226,7 @@ export default function ExportsClient({ userId }: Props) {
           type="month"
           value={month}
           onChange={e => setMonth(e.target.value)}
-          className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          className="border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
         />
         {monthLabel && <p className="text-gray-500 mt-2 capitalize">{monthLabel}</p>}
       </div>

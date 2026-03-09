@@ -203,9 +203,10 @@ export default function AboutPage() {
           <Link href="/a-propos" className="hover:text-emerald-700 hover:underline">À propos</Link>
           <Link href="/aide" className="hover:text-emerald-700 hover:underline">Aide & FAQ</Link>
           <Link href="/politique-de-confidentialite" className="hover:text-emerald-700 hover:underline">Politique de confidentialité</Link>
-          <a href="mailto:contact@budgetmaroc.ma" className="hover:text-emerald-700 hover:underline">Contact</a>
+          <a href="mailto:ghassouine19abdou@gmail.com" className="hover:text-emerald-700 hover:underline">Contact</a>
         </div>
         <p>© {new Date().getFullYear()} Budget Maroc. Tous droits réservés.</p>
+        <p className="mt-1 text-xs text-gray-400">Développé par Ghassouine Abderrahmane</p>
       </footer>
     </div>
   )

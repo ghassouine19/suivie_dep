@@ -159,7 +159,7 @@ export default function TransactionsClient({ transactions, categories, userId }:
         value={filter}
         onChange={e => setFilter(e.target.value)}
         placeholder="Rechercher par catégorie, payé à ou note…"
-        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
       />
 
       {/* Form Modal */}

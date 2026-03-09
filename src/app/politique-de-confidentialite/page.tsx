@@ -126,7 +126,7 @@ export default function PolitiqueConfidentialitePage() {
           </ul>
           <p className="text-gray-600 leading-relaxed mb-6">
             Pour exercer ces droits, contactez-nous à{' '}
-            <a href="mailto:contact@budgetmaroc.ma" className="text-emerald-600 hover:underline">contact@budgetmaroc.ma</a>.
+            <a href="mailto:ghassouine19abdou@gmail.com" className="text-emerald-600 hover:underline">ghassouine19abdou@gmail.com</a>.
             Nous répondons dans un délai maximum de 30 jours.
           </p>
 
@@ -149,8 +149,8 @@ export default function PolitiqueConfidentialitePage() {
           <p className="text-gray-600 leading-relaxed">
             Pour toute question relative à cette politique de confidentialité ou au traitement de vos données,
             contactez-nous à :{' '}
-            <a href="mailto:contact@budgetmaroc.ma" className="text-emerald-600 hover:underline">
-              contact@budgetmaroc.ma
+            <a href="mailto:ghassouine19abdou@gmail.com" className="text-emerald-600 hover:underline">
+              ghassouine19abdou@gmail.com
             </a>
           </p>
         </div>
@@ -163,9 +163,10 @@ export default function PolitiqueConfidentialitePage() {
           <Link href="/a-propos" className="hover:text-emerald-700 hover:underline">À propos</Link>
           <Link href="/aide" className="hover:text-emerald-700 hover:underline">Aide & FAQ</Link>
           <Link href="/politique-de-confidentialite" className="hover:text-emerald-700 hover:underline">Politique de confidentialité</Link>
-          <a href="mailto:contact@budgetmaroc.ma" className="hover:text-emerald-700 hover:underline">Contact</a>
+          <a href="mailto:ghassouine19abdou@gmail.com" className="hover:text-emerald-700 hover:underline">Contact</a>
         </div>
         <p>© {new Date().getFullYear()} Budget Maroc. Tous droits réservés.</p>
+        <p className="mt-1 text-xs text-gray-400">Développé par Ghassouine Abderrahmane</p>
       </footer>
     </div>
   )

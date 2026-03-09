@@ -61,12 +61,12 @@ const faqs = [
   {
     question: 'Comment contacter le support ?',
     answer:
-      'Pour toute question ou problème, envoyez-nous un e-mail à contact@budgetmaroc.ma. Nous répondons généralement dans les 24 à 48 heures. Pour les abonnés Pro (à venir), le support sera disponible directement par WhatsApp.',
+      'Pour toute question ou problème, envoyez-nous un e-mail à ghassouine19abdou@gmail.com. Nous répondons généralement dans les 24 à 48 heures. Pour les abonnés Pro (à venir), le support sera disponible directement par WhatsApp.',
   },
   {
     question: 'Comment supprimer mon compte ?',
     answer:
-      'Pour supprimer votre compte et toutes vos données, envoyez une demande à contact@budgetmaroc.ma avec votre adresse e-mail. Conformément au RGPD, nous traiterons votre demande dans un délai de 30 jours et supprimerons définitivement toutes vos données de nos serveurs.',
+      'Pour supprimer votre compte et toutes vos données, envoyez une demande à ghassouine19abdou@gmail.com avec votre adresse e-mail. Conformément au RGPD, nous traiterons votre demande dans un délai de 30 jours et supprimerons définitivement toutes vos données de nos serveurs.',
   },
 ]
 
@@ -120,7 +120,7 @@ export default function AidePage() {
             Notre équipe est là pour vous aider. Envoyez-nous un message et nous vous répondrons rapidement.
           </p>
           <a
-            href="mailto:contact@budgetmaroc.ma"
+            href="mailto:ghassouine19abdou@gmail.com"
             className="inline-block bg-white text-emerald-700 font-semibold px-6 py-3 rounded-xl hover:bg-emerald-50 transition-colors"
           >
             Contacter le support
@@ -135,9 +135,10 @@ export default function AidePage() {
           <Link href="/a-propos" className="hover:text-emerald-700 hover:underline">À propos</Link>
           <Link href="/aide" className="hover:text-emerald-700 hover:underline">Aide & FAQ</Link>
           <Link href="/politique-de-confidentialite" className="hover:text-emerald-700 hover:underline">Politique de confidentialité</Link>
-          <a href="mailto:contact@budgetmaroc.ma" className="hover:text-emerald-700 hover:underline">Contact</a>
+          <a href="mailto:ghassouine19abdou@gmail.com" className="hover:text-emerald-700 hover:underline">Contact</a>
         </div>
         <p>© {new Date().getFullYear()} Budget Maroc. Tous droits réservés.</p>
+        <p className="mt-1 text-xs text-gray-400">Développé par Ghassouine Abderrahmane</p>
       </footer>
     </div>
   )
