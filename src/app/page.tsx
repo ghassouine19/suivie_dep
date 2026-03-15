@@ -152,11 +152,17 @@ export default function LandingPage() {
 
       {/* Ad Banner between installation and pricing sections */}
       <section className="max-w-4xl mx-auto px-4 py-4">
-        <AdBanner
-          adSlot={adSlotLanding}
-          adFormat="horizontal"
-          fullWidthResponsive
-          className="w-full"
+        {/*<AdBanner
+          //adSlot={adSlotLanding}
+          //adFormat="horizontal"
+          //fullWidthResponsive
+          //className="w-full"
+        /> */}
+        <div id="container-2b31b04b751c2c443a542fffe3c0e259"></div>
+
+        <Script
+            src="https://pl28923175.effectivegatecpm.com/2b31b04b751c2c443a542fffe3c0e259/invoke.js"
+            strategy="afterInteractive"
         />
       </section>
 
@@ -294,11 +300,6 @@ export default function LandingPage() {
             inLanguage: 'fr',
           }),
         }}
-      />
-
-      <Script
-          src="https://pl28923084.effectivegatecpm.com/49/a8/36/49a8367a2785401e357f952e9d19537c.js"
-          strategy="afterInteractive"
       />
 
     </div>
