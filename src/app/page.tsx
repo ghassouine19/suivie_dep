@@ -3,6 +3,8 @@ import type { Metadata } from 'next'
 import InstallPwaButton from '@/components/InstallPwaButton'
 import AdBanner from '@/components/AdBanner'
 
+import Script from "next/script";
+
 export const metadata: Metadata = {
   title: 'Budget Maroc - Suivi des dépenses + Export PDF/CSV',
   description:
@@ -293,6 +295,12 @@ export default function LandingPage() {
           }),
         }}
       />
+
+      <Script
+          src="https://pl28923084.effectivegatecpm.com/49/a8/36/49a8367a2785401e357f952e9d19537c.js"
+          strategy="afterInteractive"
+      />
+
     </div>
   )
 }
