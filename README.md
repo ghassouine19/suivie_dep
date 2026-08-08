@@ -1,4 +1,4 @@
- # Budget Maroc 🇲🇦
+ # Budget Maroc 🇲🇦 
 
 > **Suivi des dépenses + Export PDF/CSV pour dossier banque / location / bourse / visa**
 
