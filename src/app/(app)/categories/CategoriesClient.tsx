@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import type { Category } from '@/types'
+import { DEFAULT_CATEGORIES } from '@/types'
 
 interface Props {
   categories: Category[]
@@ -27,6 +28,7 @@ export default function CategoriesClient({ categories, userId }: Props) {
   const [editId, setEditId] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [loadingDefaults, setLoadingDefaults] = useState(false)
   const router = useRouter()
   const supabase = createClient()
 
@@ -65,17 +67,57 @@ export default function CategoriesClient({ categories, userId }: Props) {
     router.refresh()
   }
 
+  const handleCreateDefaults = async () => {
+    setLoadingDefaults(true)
+    setError('')
+    const existingNames = new Set(categories.map(c => c.name.toLowerCase()))
+    const toInsert = DEFAULT_CATEGORIES
+      .filter(c => !existingNames.has(c.name.toLowerCase()))
+      .map(c => ({ name: c.name, color: c.color, icon: c.icon, user_id: userId }))
+
+    if (toInsert.length === 0) {
+      setLoadingDefaults(false)
+      return
+    }
+    const { error: dbError } = await supabase.from('categories').insert(toInsert)
+    if (dbError) {
+      setError(dbError.message)
+    } else {
+      router.refresh()
+    }
+    setLoadingDefaults(false)
+  }
+
+  // Auto-seed default categories when none exist (guard prevents re-entry)
+  //useEffect(() => {
+    //if (categories.length === 0 && !loadingDefaults) {
+      //handleCreateDefaults()
+    //}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  //}, [])
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">Catégories</h1>
-        <button
-          onClick={() => { setShowForm(true); setEditId(null); setForm(emptyForm) }}
-          className="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 font-medium"
-        >
-          + Ajouter
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={handleCreateDefaults}
+            disabled={loadingDefaults}
+            className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 font-medium text-sm disabled:opacity-50"
+          >
+            {loadingDefaults ? 'Création…' : '✨ Catégories par défaut'}
+          </button>
+          <button
+            onClick={() => { setShowForm(true); setEditId(null); setForm(emptyForm) }}
+            className="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 font-medium"
+          >
+            + Ajouter
+          </button>
+        </div>
       </div>
+
+      {error && !showForm && <p className="text-red-500 text-sm bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
 
       {showForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
@@ -88,7 +130,7 @@ export default function CategoriesClient({ categories, userId }: Props) {
                   type="text"
                   value={form.name}
                   onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   required
                   placeholder="Ex: Nourriture"
                 />
@@ -167,7 +209,24 @@ export default function CategoriesClient({ categories, userId }: Props) {
       {categories.length === 0 && (
         <div className="text-center py-16 text-gray-400">
           <p className="text-4xl mb-2">🏷️</p>
-          <p>Aucune catégorie. Créez-en une !</p>
+          {loadingDefaults ? (
+            <>
+              <p className="text-base font-medium text-gray-500 mb-1">Création des catégories par défaut…</p>
+              <p className="text-sm text-gray-400">Veuillez patienter</p>
+            </>
+          ) : (
+            <>
+              <p className="text-base font-medium text-gray-500 mb-1">Aucune catégorie</p>
+              <p className="text-sm text-gray-400 mb-4">Créez vos propres catégories ou démarrez avec les catégories par défaut.</p>
+              <button
+                onClick={handleCreateDefaults}
+                disabled={loadingDefaults}
+                className="bg-emerald-600 text-white px-5 py-2 rounded-lg hover:bg-emerald-700 font-medium text-sm disabled:opacity-50"
+              >
+                ✨ Créer des catégories par défaut
+              </button>
+            </>
+          )}
         </div>
       )}
     </div>

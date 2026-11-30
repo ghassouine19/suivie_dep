@@ -35,3 +35,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Android TWA signing keys (never commit these)
+*.keystore
+*.jks
+/android/

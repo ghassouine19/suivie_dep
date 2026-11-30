@@ -152,7 +152,7 @@ export default function SmsImportClient({ categories, userId }: Props) {
           value={smsText}
           onChange={e => setSmsText(e.target.value)}
           rows={4}
-          className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-sm"
+          className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-sm text-gray-900"
           placeholder="Collez le texte de votre SMS ici..."
         />
         <button
@@ -188,7 +188,7 @@ export default function SmsImportClient({ categories, userId }: Props) {
                   step="0.01"
                   value={parsed.amount}
                   onChange={e => setParsed(p => p ? { ...p, amount: Number(e.target.value) } : p)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
               <div>
@@ -196,7 +196,7 @@ export default function SmsImportClient({ categories, userId }: Props) {
                 <select
                   value={parsed.type}
                   onChange={e => setParsed(p => p ? { ...p, type: e.target.value as 'expense' | 'income' } : p)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 >
                   <option value="expense">Dépense</option>
                   <option value="income">Revenu</option>
@@ -209,7 +209,7 @@ export default function SmsImportClient({ categories, userId }: Props) {
                 type="date"
                 value={parsed.date}
                 onChange={e => setParsed(p => p ? { ...p, date: e.target.value } : p)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
             <div>
@@ -217,7 +217,7 @@ export default function SmsImportClient({ categories, userId }: Props) {
               <select
                 value={parsed.category_id}
                 onChange={e => setParsed(p => p ? { ...p, category_id: e.target.value } : p)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
                 <option value="">Sans catégorie</option>
                 {categories.map(c => (
@@ -231,7 +231,7 @@ export default function SmsImportClient({ categories, userId }: Props) {
                 type="text"
                 value={parsed.note}
                 onChange={e => setParsed(p => p ? { ...p, note: e.target.value } : p)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
             <div className="flex gap-3">
