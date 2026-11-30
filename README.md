@@ -339,9 +339,15 @@ cp .env.example .env.local
 Remplissez `.env.local` avec vos clés Supabase :
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=https://xxxxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_URL=https://<votre-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGci...
 ```
+
+> **Où trouver ces valeurs ?**
+> 1. Connectez-vous sur [supabase.com](https://supabase.com) et ouvrez votre projet.
+> 2. Dans le menu gauche, allez dans **Project Settings** → **API**.
+> 3. Copiez la **Project URL** → c'est votre `NEXT_PUBLIC_SUPABASE_URL`.
+> 4. Copiez la clé **anon public** (sous *Project API keys*) → c'est votre `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 
 ### 4. Configurer Supabase
 
@@ -507,8 +513,16 @@ supabase/
 
 Toutes les tables sont protégées par des politiques **Row Level Security (RLS)** pour garantir que chaque utilisateur n'accède qu'à ses propres données.
 
+## Variables d'environnement
+
+| Variable | Où la trouver | Description |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Project Settings → API → **Project URL** | URL de votre projet Supabase (ex : `https://xxxx.supabase.co`) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Project Settings → API → **anon public** | Clé anonyme publique Supabase |
+
+> Ces deux variables doivent être définies dans `.env.local` (voir section *Installation locale*).  
+> Sans elles, l'application affiche un avertissement sur les pages de connexion/inscription.
 ## Licence
 
 MIT
-
 
